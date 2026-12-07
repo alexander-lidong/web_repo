@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球宽基 + 行业估值简报 · 市场分析</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel-2: #161d2b;
+    --border: #232c3d;
+    --ink: #e6ebf4;
+    --muted: #8d9ab0;
+    --dim: #5d6a80;
+    --gold: #d4a94f;
+    --blue: #5b8cff;
+    --red: #e06c6c;
+    --green: #46b97b;
+    --radius: 14px;
+    --maxw: 1280px;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 520px at 88% -8%, rgba(212,169,79,.10), transparent 60%),
+      radial-gradient(900px 480px at -5% 6%, rgba(91,140,255,.10), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(11,14,20,.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 62px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .brand strong { font-size: 16.5px; letter-spacing: .02em; }
+  .brand em { font-style: normal; font-size: 11.5px; color: var(--muted); letter-spacing: .16em; text-transform: uppercase; }
+  .top-meta { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--muted); }
+  .top-meta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; margin-right: 6px; }
+  .btn {
+    font: inherit; font-size: 13px; color: var(--ink); cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 14px; transition: .18s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  nav.sections { border-bottom: 1px solid var(--border); background: rgba(18,23,34,.5); }
+  nav.sections .wrap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  nav.sections::-webkit-scrollbar { display: none; }
+  nav.sections a {
+    font-size: 13px; color: var(--muted); padding: 12px 12px; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: .18s;
+  }
+  nav.sections a:hover { color: var(--ink); border-bottom-color: var(--gold); }
+
+  .hero { padding: 46px 0 30px; border-bottom: 1px solid var(--border); }
+  .hero .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  h1 { margin: 0 0 14px; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -.02em; font-weight: 700; }
+  .gen-time { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+  .conclusion {
+    margin-top: 26px; background: var(--panel); border: 1px solid var(--border);
+    border-left: 3px solid var(--gold); border-radius: var(--radius); padding: 20px 24px;
+  }
+  .conclusion .label { font-size: 12px; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .conclusion p { margin: 0; color: var(--muted); font-size: 15px; }
+  .status-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .pill {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--border);
+    background: var(--panel); padding: 4px 12px; border-radius: 999px;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(212,169,79,.35); background: rgba(212,169,79,.07); }
+
+  section.block { padding: 40px 0 8px; scroll-margin-top: 120px; }
+  .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .block-head h2 { margin: 0; font-size: 21px; letter-spacing: -.01em; }
+  .block-head h2 .no { color: var(--gold); font-family: var(--mono); font-size: 15px; margin-right: 8px; }
+  .block-head .hint { font-size: 12.5px; color: var(--dim); }
+  h3.sub { font-size: 15px; margin: 22px 0 12px; color: var(--ink); font-weight: 600; }
+  h3.sub::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--gold); margin-right: 8px; transform: translateY(-1px); }
+
+  .table-shell { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.2px; min-width: 760px; }
+  thead th {
+    text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: .04em;
+    background: rgba(22,29,43,.85); padding: 11px 14px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid rgba(35,44,61,.6); color: var(--ink); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(91,140,255,.04); }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  td.code { font-family: var(--mono); font-size: 12.4px; color: var(--muted); white-space: nowrap; }
+  td.note, th.note { color: var(--dim); font-size: 12.3px; }
+  .empty { color: var(--dim); font-family: var(--mono); }
+  .chip {
+    display: inline-block; font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); background: rgba(93,106,128,.08);
+  }
+  .chip.low { color: var(--green); border-color: rgba(70,185,123,.35); background: rgba(70,185,123,.08); }
+  .chip.mid { color: var(--muted); }
+  .chip.high { color: var(--red); border-color: rgba(224,108,108,.35); background: rgba(224,108,108,.08); }
+  .chip.wait { color: var(--gold); border-color: rgba(212,169,79,.3); background: rgba(212,169,79,.06); }
+
+  .src {
+    font-size: 12px; color: var(--dim); padding: 10px 16px; border-top: 1px dashed var(--border);
+    background: rgba(11,14,20,.35); line-height: 1.7;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+  .callout {
+    border: 1px solid var(--border); border-left: 2px solid var(--blue); border-radius: 10px;
+    background: rgba(18,23,34,.6); padding: 12px 16px; font-size: 12.8px; color: var(--muted); margin: 14px 0 0;
+  }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--border); padding: 30px 0 44px; }
+  .disclaimer-main { font-size: 13.5px; color: var(--ink); margin-bottom: 12px; font-weight: 600; }
+  .disclaimer { font-size: 12.2px; color: var(--dim); line-height: 1.85; margin: 0; }
+  .foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 24px; font-size: 12px; color: var(--dim); }
+
+  @media (max-width: 720px) {
+    .top-meta .hide-sm { display: none; }
+    .hero { padding-top: 32px; }
+  }
+
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --panel-2: #fff; --border: #d8dde6; --ink: #111; --muted: #444; --dim: #666; }
+    body { background: #fff; }
+    header.top, nav.sections, .btn { display: none; }
+    section.block { padding: 18px 0 0; break-inside: avoid; }
+    .table-scroll { overflow: visible; }
+    table { min-width: 0; font-size: 10.5px; }
+    thead th { background: #f3f5f8; }
+    .src, .callout { background: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand"><strong>市场分析简报</strong><em>Global Valuation Brief</em></div>
+    <div class="top-meta">
+      <span class="hide-sm"><span class="dot"></span>数据状态：已更新 · 部分字段待核实</span>
+      <span class="hide-sm">口径：北京时间</span>
+      <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+</header>
+
+<nav class="sections">
+  <div class="wrap">
+    <a href="#a-share">1 · A 股宽基</a>
+    <a href="#us-market">2 · 美股与情绪</a>
+    <a href="#gold">3 · 黄金</a>
+    <a href="#industry">4 · 行业估值</a>
+    <a href="#dividend">5 · 红利细分</a>
+    <a href="#fed">6 · 美联储路径</a>
+    <a href="#news">7 · 消息面</a>
+    <a href="#risk">8 · 机会与风险</a>
+    <a href="#disclaimer">免责声明</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Daily Valuation Briefing</div>
+    <h1>全球宽基 + 行业估值简报</h1>
+    <div class="gen-time">生成时间：<span id="genTime">——</span>（北京时间）</div>
+    <div class="status-row">
+      <span class="pill gold">数据截止：A 股/港股 12-07 收盘 · 美股 12-04 收盘</span>
+      <span class="pill">数据状态：已更新 · 部分字段待核实</span>
+      <span class="pill">估值口径与来源已在各表标注</span>
+    </div>
+    <div class="conclusion">
+      <div class="label">核心结论</div>
+      <p>A 股估值分化：沪深 300 与红利处 5 年高分位，创业板、恒生科技低位；美股 12-04 急跌后情绪转恐惧，美债 5.01% 仍偏高；金价反弹至 3795 美元。</p>
+    </div>
+  </div>
+
+  <!-- 1. A股 -->
+  <section class="block" id="a-share">
+    <div class="block-head">
+      <h2><span class="no">01</span>A 股宽基板块估值</h2>
+      <span class="hint">估值定性：≤20% 深度低估 · 20%–70% 中性 · &gt;70% 高估</span>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>指数 / ETF</th><th>代码</th><th class="num">最新点位</th><th>数据时点</th>
+              <th>PE 口径</th><th class="num">PE(倍)</th><th class="num">5 年 PE 分位</th>
+              <th class="num">10 年 PE 分位</th><th>估值定性</th><th class="note">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>上证指数</td><td class="code">000001.SH</td><td class="num">3600.62</td><td>2026-12-07 收盘</td><td>PE-TTM</td><td class="num">16.08</td><td class="num">79.2%</td><td class="num">79.0%</td><td><span class="chip high">高估</span></td><td class="note">估值时点 12-04；东吴 2006 年以来口径 63.2%，窗口不同不可混用</td></tr>
+            <tr><td>沪深 300</td><td class="code">000300.SH</td><td class="num">3994.11</td><td>2026-12-07 收盘</td><td>PE-TTM</td><td class="num">13.58</td><td class="num">76.0%</td><td class="num">76.0%</td><td><span class="chip high">高估</span></td><td class="note">估值时点 12-04；PB 1.35（分位 40.8%），股息率 2.97%</td></tr>
+            <tr><td>红利 ETF</td><td class="code">510880.SH</td><td class="num">3.409</td><td>2026-12-07 收盘</td><td>标的指数 PE-TTM</td><td class="num">9.35</td><td class="num">97.9%</td><td class="num">98.0%</td><td><span class="chip high">高估</span></td><td class="note">标的为上证红利（000015）；估值时点 12-04，股息率 4.36%</td></tr>
+            <tr><td>创业板 ETF</td><td class="code">159915.SZ</td><td class="num">2.320</td><td>2026-12-07 收盘</td><td>标的指数 PE-TTM</td><td class="num">27.75</td><td class="num">14.3%</td><td class="num">14.0%</td><td><span class="chip low">深度低估</span></td><td class="note">标的为创业板指（399006）；估值时点 12-04</td></tr>
+            <tr><td>科创 50</td><td class="code">000688.SH</td><td class="num">1328.37</td><td>2026-12-07 收盘</td><td>PE-TTM</td><td class="num">102.10</td><td class="num">68.6%</td><td class="num">历史不足</td><td><span class="chip mid">中性</span></td><td class="note">估值时点 12-04；基日 2019-12-31，10 年历史不足；PB 分位 90.4%</td></tr>
+            <tr><td>恒生科技指数</td><td class="code">HSTECH.HI</td><td class="num">3502.17</td><td>2026-12-07 收盘</td><td>PE-TTM</td><td class="num">16.65</td><td class="num">2.1%</td><td class="num">2.0%</td><td><span class="chip low">深度低估</span></td><td class="note">估值时点 12-04；PB 分位仅 0.7%，港元计价</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">数据来源：中证指数公司（点位，2026-12-07 收盘）、xushilu 估值库（平安 / 中证官网 PiT，PE-TTM 整体法，估值时点 2026-12-04）、东方财富 Choice（中国香港收盘）、东吴证券《估值周报 20261204》。历史分位：当前 PE 在 5 年 / 10 年日频序列中的序位，越高越贵；科创 50 基日 2019-12-31，10 年历史不足，按规则标注；ETF 使用标的指数估值（上证红利 000015、创业板指 399006）。口径分歧：上证指数 PE-TTM 2006 年以来分位为 63.2%（东吴口径），与 5 年分位 79.2% 属不同窗口，未混用。</div>
+    </div>
+  </section>
+
+  <!-- 2. 美股 -->
+  <section class="block" id="us-market">
+    <div class="block-head">
+      <h2><span class="no">02</span>美股宽基板块估值与市场情绪</h2>
+      <span class="hint">口径：最近交易日收盘 / 盘后</span>
+    </div>
+
+    <h3 class="sub">2.1 美股宽基估值</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>指数</th><th>代码</th><th class="num">最新点位</th><th>数据时点</th>
+              <th class="num">TTM PE</th><th class="num">TTM 5 年分位</th><th class="num">TTM 10 年分位</th>
+              <th class="num">Forward PE</th><th class="num">Forward 5 年分位</th><th class="num">Forward 10 年分位</th>
+              <th>估值定性</th><th>来源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>纳斯达克 100</td><td class="code">NDX</td><td class="num">26895.39</td><td>2026-12-04 收盘</td><td class="num">25.06</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td><span class="chip wait">待判定</span></td><td class="note">点位为 12-04 收盘，单日 −2.59%；PE 来源雪球基金（12-04），近 3 年分位 12.5%，5 / 10 年分位未获取</td></tr>
+            <tr><td>标普 500</td><td class="code">SPX</td><td class="num">7297.07</td><td>2026-12-04 收盘</td><td class="num">24.88</td><td class="num empty">—</td><td class="num empty">—</td><td class="num">17.5</td><td class="num empty">—</td><td class="num empty">—</td><td><span class="chip wait">待判定</span></td><td class="note">点位为 12-04 收盘（−1.47%）；TTM PE 来源 GuruFocus，Forward PE 来源 FactSet（12-04）；另有 12-06 分析师口径约 17 倍</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">数据来源：新华社（标普 500 收盘 12-04）、Nasdaq 官网 / 新浪财经（NDX 收盘）、雪球基金、GuruFocus、FactSet；数据时点：2026-12-04 收盘。TTM 与 Forward PE 的 5 年 / 10 年分位未获取，不以估算值代替，故估值定性标“待判定”。</div>
+    </div>
+
+    <h3 class="sub">2.2 情绪、波动率与利率</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>指标</th><th class="num">最新值</th><th class="num">前值</th><th class="num">变化</th><th>数据时点</th><th>解读</th><th>来源</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CNN 恐惧贪婪指数</td><td class="num">40</td><td class="num empty">—</td><td class="num empty">—</td><td>2026-12-04</td><td class="note">恐惧区间（0 极度恐惧 / 100 极度贪婪）；前值未获取</td><td class="note">CNN Business / finhacker 记录</td></tr>
+            <tr><td>VIX</td><td class="num">21.67</td><td class="num">18.46</td><td class="num">+3.21（+17.4%）</td><td>2026-12-04</td><td class="note">标普 500 隐含波动率，单日大幅抬升</td><td class="note">CBOE / FRED / Barchart</td></tr>
+            <tr><td>VIX3M</td><td class="num">22.54</td><td class="num">20.31</td><td class="num">+2.23（+11.0%）</td><td>2026-12-04</td><td class="note">3 个月隐含波动率，高于 VIX</td><td class="note">CBOE / FRED（VXVCLS）</td></tr>
+            <tr><td>VXN</td><td class="num">30.33</td><td class="num">26.46</td><td class="num">+3.87</td><td>2026-12-04</td><td class="note">纳指 100 隐含波动率</td><td class="note">CBOE / FRED（VXNCLS）</td></tr>
+            <tr><td>美国 10 年期国债收益率</td><td class="num">5.01%</td><td class="num">5.09%</td><td class="num">−8 bp</td><td>2026-12-04</td><td class="note">全球资产定价锚，仍在 5% 上方</td><td class="note">美国财政部 / 东方财富</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">解读：VIX3M（22.54）高于 VIX（21.67）0.87，期限结构为正向 contango，短期恐慌未完全传导至中期；VXN（30.33）高出 VIX 8.66，说明纳指尾部波动定价更贵；10 年期美债 5.01%，单日回落 8bp，但仍在 5% 上方，对高估值成长股构成压制。数据时点：2026-12-04（美债为财政部日度收益率）。</div>
+    </div>
+  </section>
+
+  <!-- 3. 黄金 -->
+  <section class="block" id="gold">
+    <div class="block-head">
+      <h2><span class="no">03</span>黄金交易情况</h2>
+      <span class="hint">伦敦金：美元/盎司 · 人民币金：元/克</span>
+    </div>
+
+    <h3 class="sub">3.1 SPDR 黄金 ETF 持仓变动</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th><th>ETF</th><th class="num">持仓量(吨)</th><th class="num">较上一日变动(吨)</th>
+              <th>方向</th><th class="num">近 5 日累计变动(吨)</th><th class="num">近 20 日累计变动(吨)</th><th>来源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-12-04</td><td>SPDR Gold Shares（GLD）</td><td class="num">1034.43</td><td class="num">+1.71</td><td><span class="chip low">增持</span></td><td class="num">+6.55</td><td class="num empty">待核实</td><td class="note">SPDR 官网 / 同花顺</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">口径说明：SPDR 官方披露持仓量及净变动，无“分项买入 / 卖出”数据，本表以“持仓净变动”代表上一日净流入 / 流出。近期逐日变动：11-30 +4.56 t、12-01 −0.86 t、12-02 −1.71 t、12-03 +2.85 t、12-04 +1.71 t；近 5 日以 11-27 持仓 1027.88 t 为基准累计 +6.55 t；近 20 日缺完整序列，标注“待核实”，未虚构。</div>
+    </div>
+
+    <h3 class="sub">3.2 黄金价格与均线</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>品种</th><th class="num">最新价</th><th>单位</th><th class="num">5 日线均价</th><th class="num">20 日线均价</th><th>最新价相对 20 日线</th><th>数据时点</th><th>来源</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>伦敦金现货</td><td class="num">3794.92</td><td class="note">美元/盎司</td><td class="num empty">待核实</td><td class="num empty">待核实</td><td><span class="chip wait">待判定</span></td><td>2026-12-07 收盘</td><td class="note">金价网收盘（+1.62%）；日内最高 3823.05、最低 3735；21 财经 16:50 报 3795.29，基本一致</td></tr>
+            <tr><td>人民币金</td><td class="num">807.71</td><td class="note">元/克</td><td class="num empty">待核实</td><td class="num empty">待核实</td><td><span class="chip wait">待判定</span></td><td>2026-12-07 午盘</td><td class="note">上海金午盘价；Au99.99 日盘延时行情在 805.9–808.0 间跳动，收盘口径待核实；日内区间 779–814</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">口径说明：5 日线与 20 日线须以与最新价一致的日收盘序列计算；当日未取得完整收盘序列，均线一律标“待核实”，不以盘中价估算。解读：非农转负叠加避险需求，伦敦金 12-07 盘中上破 3800 美元后收于 3794.92；SPDR 连续两日增持（12-03 +2.85 t、12-04 +1.71 t），资金流与价格反弹方向一致，近 5 日累计 +6.55 t。数据时点：2026-12-07。</div>
+    </div>
+  </section>
+
+  <!-- 4. 行业 -->
+  <section class="block" id="industry">
+    <div class="block-head">
+      <h2><span class="no">04</span>行业估值：低位与高估</h2>
+      <span class="hint">申万一级 / 中信一级 / 中证行业指数</span>
+    </div>
+
+    <h3 class="sub">4.1 估值低位行业</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>行业 / 指数</th><th>代码</th><th>估值指标</th><th class="num">当前值</th><th class="num">5 年分位</th><th class="num">10 年分位</th><th>估值定性</th><th class="note">备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>石油石化</td><td class="code">申万一级</td><td>PE</td><td class="num">20 倍</td><td class="num">2%*</td><td class="num empty">—</td><td><span class="chip low">深度低估</span></td><td class="note">PB 1.69（分位 12%），ROE 分位 95（强）；周期行业优先看 PB</td></tr>
+            <tr><td>非银金融</td><td class="code">申万一级</td><td>PE</td><td class="num">15 倍</td><td class="num">2%*</td><td class="num empty">—</td><td><span class="chip low">深度低估</span></td><td class="note">PB 1.05（分位 2%），ROE 分位 58（中）</td></tr>
+            <tr><td>有色金属</td><td class="code">申万一级</td><td>PE</td><td class="num">21 倍</td><td class="num">4%*</td><td class="num empty">—</td><td><span class="chip low">深度低估</span></td><td class="note">PB 2.41（分位 40%），ROE 分位 98（强）；PE 与 PB 分位背离需留意</td></tr>
+            <tr><td>社会服务</td><td class="code">申万一级</td><td>PE</td><td class="num">30 倍</td><td class="num">7%*</td><td class="num empty">—</td><td><span class="chip low">深度低估</span></td><td class="note">PB 2.29（分位 8%），ROE 分位 52（中）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 class="sub">4.2 估值高估行业</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>行业 / 指数</th><th>代码</th><th>估值指标</th><th class="num">当前值</th><th class="num">5 年分位</th><th class="num">10 年分位</th><th>估值定性</th><th class="note">备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>建筑材料</td><td class="code">申万一级</td><td>PE</td><td class="num">47 倍</td><td class="num">93%*</td><td class="num empty">—</td><td><span class="chip high">高估</span></td><td class="note">PB 1.54（分位 21%，偏低）；PE 高而 PB 低，盈利处周期低位需验证</td></tr>
+            <tr><td>公用事业</td><td class="code">申万一级</td><td>PE</td><td class="num">25 倍</td><td class="num">87%*</td><td class="num empty">—</td><td><span class="chip high">高估</span></td><td class="note">PB 1.43（分位 14%）；ROE 分位 1（弱）</td></tr>
+            <tr><td>家用电器</td><td class="code">申万一级</td><td>PE</td><td class="num">33 倍</td><td class="num">87%*</td><td class="num empty">—</td><td><span class="chip high">高估</span></td><td class="note">PB 2.38（分位 21%），盈利增速是否匹配估值需验证</td></tr>
+            <tr><td>纺织服饰</td><td class="code">申万一级</td><td>PE</td><td class="num">29 倍</td><td class="num">83%*</td><td class="num empty">—</td><td><span class="chip high">高估</span></td><td class="note">PB 1.67（分位 12%）</td></tr>
+            <tr><td>煤炭</td><td class="code">申万一级</td><td>PE</td><td class="num">17 倍</td><td class="num">83%*</td><td class="num empty">—</td><td><span class="chip high">高估</span></td><td class="note">PB 1.09（分位 35%）；周期行业需结合盈利周期位置</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">筛选规则：按 PE 或 PB 历史分位筛选，各列 3–5 个；周期、亏损或盈利波动大的行业优先使用 PB。数据来源：ten-agent 估值页（成分冻结，数据截止 2026-12-03），PE / PB 为行业成分中位数；带 * 者为 2020 年至今月度序列分位（约 6 年），非 5 / 10 年口径，10 年分位未获取。交叉验证：东吴证券《估值周报 20261204》（2006 年以来口径）显示 PE 分位偏高行业含煤炭、公用事业，PB-ROE 视角估值偏低行业含非银金融、有色金属，与表内方向一致。分位低 ≠ 即将上涨，仅作估值位置参考。</div>
+    </div>
+  </section>
+
+  <!-- 5. 红利 -->
+  <section class="block" id="dividend">
+    <div class="block-head">
+      <h2><span class="no">05</span>红利细分</h2>
+      <span class="hint">股息溢价 = 股息率 − 10Y 国债 · ERP = 1/PE − 10Y 国债</span>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>指数</th><th>代码</th><th class="num">股息率(TTM)</th><th class="num">PE(倍)</th>
+              <th class="num">5 年 PE 分位</th><th class="num">10 年 PE 分位</th><th>估值定性</th>
+              <th class="num">股息率 − 10Y 国债</th><th class="num">ERP</th><th class="note">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>中证红利</td><td class="code">000922.CSI</td><td class="num">4.45%</td><td class="num">9.21</td><td class="num">98.8%</td><td class="num">99.0%</td><td><span class="chip high">高估</span></td><td class="num">2.90%</td><td class="num">9.31%</td><td class="note">税前口径；估值时点 12-04；东吴 2006 年以来分位为 68.1%，窗口不同</td></tr>
+            <tr><td>港股通红利</td><td class="code">930914.CSI</td><td class="num">5.65%</td><td class="num">7.62</td><td class="num">79.2%</td><td class="num">79.0%</td><td><span class="chip high">高估</span></td><td class="num">4.10%</td><td class="num">11.57%</td><td class="note">中证港股通高股息投资指数，港元计价；港股通股息税影响未做税后调整，为税前口径</td></tr>
+            <tr><td>红利低波</td><td class="code">H30269.CSI</td><td class="num">4.52%</td><td class="num">9.23</td><td class="num">98.8%</td><td class="num">99.0%</td><td><span class="chip high">高估</span></td><td class="num">2.97%</td><td class="num">9.28%</td><td class="note">税前口径；估值时点 12-04；银行权重 45.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">简要说明：三个红利指数 5 年 PE 分位均处 79%–99% 高位：中证红利 PE 9.21、股息率 4.45%，属“绝对估值低、相对自身历史贵”；港股通红利股息率 5.65% 最高，但存在股息税折价；红利低波 PE 9.23、股息率 4.52%，波动率更低。数据来源：xushilu 估值库（PE-TTM 整体法 PiT，估值时点 2026-12-04）、中国货币网（10 年期国债 1.55%，12-07）。股息溢价与 ERP 为按公式计算值（税前）：股息溢价 = 股息率 − 1.55%；ERP = 1/PE − 1.55%。</div>
+    </div>
+  </section>
+
+  <!-- 6. 美联储 -->
+  <section class="block" id="fed">
+    <div class="block-head">
+      <h2><span class="no">06</span>美联储未来半年利率路径预期</h2>
+      <span class="hint">仅列未来 6 个月内已公布的 FOMC 会议</span>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>FOMC 会议日期</th><th>当前目标利率区间</th>
+              <th class="num">维持概率</th><th class="num">降息 25bp 概率</th><th class="num">降息 50bp 概率</th>
+              <th class="num">加息 25bp 概率</th><th class="num">加息 50bp 概率</th>
+              <th class="num">概率加权隐含变动(bp)</th><th>数据来源 / 时点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-12-08 / 09</td><td>3.75%–4.00%</td><td class="num">0%</td><td class="num">0%</td><td class="num">0%</td><td class="num">96.6%</td><td class="num">3.4%</td><td class="num">+25.9 bp</td><td class="note">CME FedWatch，12-07</td></tr>
+            <tr><td>2027-01-26 / 27</td><td>4.00%–4.25%（若 12 月加息）</td><td class="num">32.3%</td><td class="num">0%</td><td class="num">0%</td><td class="num">65.5%</td><td class="num">2.3%</td><td class="num">+17.5 bp</td><td class="note">CME 累计口径换算，12-07；3 档累计合计 100.1%（四舍五入）</td></tr>
+            <tr><td>2027-03-16 / 17</td><td class="empty">待更新</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="note">CME FedWatch / 未获取</td></tr>
+            <tr><td>2027-04-27 / 28</td><td class="empty">待更新</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="num empty">—</td><td class="note">CME FedWatch / 未获取</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">数据来源：CME FedWatch（经东方财富引用，2026-12-07 06:02）；当前目标利率区间 3.75%–4.00%（美联储官网 12-04）；FOMC 日期取自美联储 2026–2027 会议日历。仅列未来 6 个月内已公布的会议；1 月概率按累计口径换算为单次会议增量；3 / 4 月概率未获取，未做推测。</div>
+    </div>
+
+    <h3 class="sub">未来 6 个月汇总</h3>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table style="min-width: 520px">
+          <thead><tr><th>未来 6 个月汇总</th><th class="num">数值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>累计隐含变动(bp)</td><td class="num">≥ +43.4</td><td class="note">仅含 12 月与 1 月会议，3 / 4 月概率未获取</td></tr>
+            <tr><td>加息累计概率倾向</td><td>明确加息</td><td class="note">12 月加息概率 96.6%，1 月再加息概率约 67.8%</td></tr>
+            <tr><td>降息累计概率倾向</td><td>未定价</td><td class="note">未来半年降息概率约 0%，未见降息定价</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 消息面 -->
+  <section class="block" id="news">
+    <div class="block-head">
+      <h2><span class="no">07</span>最新消息面</h2>
+      <span class="hint">优先最近 24 小时 · 非交易日可放宽至 72 小时</span>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>类别</th><th>事件</th><th>可能影响资产 / 行业</th><th>方向</th><th>来源与日期</th></tr></thead>
+          <tbody>
+            <tr><td>A 股股市</td><td>中共中央政治局 12-07 召开会议，分析研究 2027 年经济工作，强调扩大内需、稳住房地产市场；当日食品饮料 +2.73%、石油石化 +1.88% 领涨，通信 −4.47%、国防军工 −3.64% 领跌</td><td class="note">A 股宽基 / 消费 / 红利 / 科技</td><td><span class="chip low">利好</span></td><td class="note">新华社 / 证券时报 2026-12-07</td></tr>
+            <tr><td>美股股市</td><td>11 月非农减少 0.6 万人（预期 +9 万），9 / 10 月合计下修 7.8 万；12-04 纳指 −2.37%、标普 500 −1.47%；12-07 起纳斯达克与纽交所 Arca 转 23/5 交易</td><td class="note">美股科技 / 利率敏感板块</td><td><span class="chip high">利空</span></td><td class="note">新华财经 12-04 / 中国商报 12-07</td></tr>
+            <tr><td>债市</td><td>10 年期美债收益率 5.01%（−7.7bp）；中国 10 年期国债约 1.55%，国债期货收盘集体上涨</td><td class="note">全球成长股 / 红利资产</td><td><span class="chip mid">中性</span></td><td class="note">美国财政部 12-04 / 中国货币网 12-07</td></tr>
+            <tr><td>黄金市场</td><td>非农爆冷叠加避险需求，12-07 现货金盘中上破 3800 美元后收 3794.92；SPDR 12-04 增持 1.71 吨至 1034.43 吨</td><td class="note">黄金 / 贵金属</td><td><span class="chip low">利好</span></td><td class="note">金价网 / SPDR 官网 2026-12-07</td></tr>
+            <tr><td>科技 / 投资圈</td><td>AI 与算力板块回调：12-04 纳指跌 2.37%，12-07 A 股通信板块跌 4.47%，光模块、覆铜板概念领跌</td><td class="note">科技成长 / 算力硬件</td><td><span class="chip high">利空</span></td><td class="note">财中社 / 证券时报 2026-12-07</td></tr>
+            <tr><td>全球政治局势</td><td>美联储 12-08/09 议息，加息 25bp 概率 96.6%，会后点阵图将首次披露 2027 年利率路径</td><td class="note">全球风险资产 / 美元</td><td><span class="chip wait">待观察</span></td><td class="note">CME FedWatch / 金融界 2026-12-07</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">筛选规则：只保留对指数、利率、估值、汇率、商品或产业趋势有实质影响的重大信息，避免流水账；媒体报道须标注媒体名与日期，且不得优先于官方数据。</div>
+    </div>
+  </section>
+
+  <!-- 8. 机会与风险 -->
+  <section class="block" id="risk">
+    <div class="block-head">
+      <h2><span class="no">08</span>机会与风险提示</h2>
+      <span class="hint">中性表述：关注 / 观察 / 需验证</span>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>类型</th><th>观察点</th><th>触发 / 验证信号</th><th>风险提示</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip low">机会 1</span></td><td>A 股红利 / 价值风格：中债 10Y 处 1.55% 低位，中证红利股息率 4.45%，股息溢价 2.90%</td><td>红利成交持续放大、股息率与国债利差走阔</td><td class="note">中证红利 5 年 PE 分位 98.8%，拥挤度偏高，勿追高</td></tr>
+            <tr><td><span class="chip low">机会 2</span></td><td>恒生科技 PE 16.65，5 年分位 2.1%、PB 分位 0.7%，关注估值修复</td><td>南向资金净流入、盈利预期上修、港元流动性改善</td><td class="note">美元利率维持高位、港股流动性偏弱可能延长修复时间</td></tr>
+            <tr><td><span class="chip high">风险 1</span></td><td>美联储 12 月加息概率 96.6%，美债 5.01% 仍在 5% 上方压制全球估值</td><td>10Y 美债升破 5.2%、点阵图上修</td><td class="note">高估值成长股与长久期资产承压</td></tr>
+            <tr><td><span class="chip high">风险 2</span></td><td>美股波动放大：VIX 单日 +17.4% 至 21.67，VXN 30.33，AI 交易拥挤</td><td>财报指引下修、VIX 升破 25、纳指跌破前低</td><td class="note">回撤可能进一步加深，注意波动率放大</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="src">表述要求：使用“关注 / 观察 / 需验证”等中性表达，不写具体买卖点位、仓位指令或收益承诺。</div>
+    </div>
+  </section>
+</main>
+
+<footer id="disclaimer">
+  <div class="wrap">
+    <div class="disclaimer-main">仅行情数据，不构成投资建议。</div>
+    <p class="disclaimer">免责声明：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</p>
+    <div class="foot-bottom">
+      <span>未获取 / 待核实：美股 TTM / Forward PE 的 5 年与 10 年分位、伦敦金与人民币金 5 / 20 日均线、SPDR 近 20 日累计变动、2027 年 3 月与 4 月 FOMC 概率、CNN 恐惧贪婪指数前值、行业 10 年分位、港股通红利税后股息率。</span>
+      <span>生成时间：<span id="genTimeFooter">——</span>（北京时间）</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var now = new Date();
+    var parts = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(now).reduce(function (acc, p) {
+      if (p.type !== 'literal') acc[p.type] = p.value;
+      return acc;
+    }, {});
+    var text = parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute;
+    document.getElementById('genTime').textContent = text;
+    document.getElementById('genTimeFooter').textContent = text;
+  })();
+</script>
+</body>
+</html>
