@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>每日新闻简报</title>
+<!--
+  模板说明（供云端运行 Agent 阅读）：
+  1. 本页为《每日新闻简报》静态单页模板，入口文件名 daily_news_briefing.html（部署时重命名为 index.html）。
+  2. 本简报只展示【新闻内容 + 配图】，不展示任何指数/指标的具体数值；所有 {{TOKEN}} 中不得填入点位、涨跌幅、经济数据数值、成交额、商品价格等。
+  3. 只替换各板块的新闻内容、配图、摘要、结论、来源与脚注；不得增删一级板块、不得改板块顺序。
+  4. 所有待替换内容已用 {{TOKEN}} 占位标记，请逐一对齐替换；缺失新闻填「未获取」，缺失图片填「未配图」并在备注说明原因。
+  5. 板块顺序与标题保持不变：头条要闻 / 宏观经济 / A股市场 / 港股与海外 / 政策与监管 / 产业与科技 / 大宗商品与外汇 / 明日关注与风险。
+  6. 结论四项（一句话摘要、要点排序表、明日观察清单、风险提示）必须完整保留。
+-->
+<style>
+  /* ===== Apple-style design tokens ===== */
+  :root{
+    --bg:#fbfbfd;          /* Apple page background */
+    --card:#ffffff;
+    --card-alt:#f5f5f7;    /* Apple secondary surface */
+    --ink:#1d1d1f;         /* Apple near-black */
+    --ink-2:#6e6e73;
+    --ink-3:#86868b;
+    --line:#d2d2d7;
+    --line-2:#e8e8ed;
+    --blue:#0071e3;        /* Apple system blue */
+    --blue-soft:rgba(0,113,227,.08);
+    --green:#34c759;
+    --red:#ff3b30;
+    --red-soft:rgba(255,59,48,.08);
+    --amber:#ff9500;
+    --radius:22px;
+    --radius-sm:14px;
+    --shadow:0 4px 24px rgba(0,0,0,.04);
+    --shadow-hover:0 12px 34px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:0 22px 80px}
+
+  /* ===== Frosted-glass sticky nav (Apple global nav feel) ===== */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,251,253,.72);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .nav-inner{max-width:1200px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:34px;height:34px;border-radius:10px;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:16px;letter-spacing:0;
+  }
+  .brand h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .brand .sub{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 13px;border-radius:980px;background:var(--card);border:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);white-space:nowrap;
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .pill.dot-blue .dot{background:var(--blue)}
+  .pill.dot-amber .dot{background:var(--amber)}
+
+  /* ===== Hero (Apple product-hero: centered large type) ===== */
+  .hero{text-align:center;padding:72px 16px 56px}
+  .hero .label{font-size:12px;color:var(--ink-3);font-weight:500;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
+  .hero .summary{
+    font-size:clamp(30px,4.6vw,52px);font-weight:600;color:var(--ink);
+    line-height:1.08;letter-spacing:-.02em;max-width:920px;margin:0 auto;
+  }
+  .hero .meta{margin-top:22px;font-size:13px;color:var(--ink-3);display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+  .hero .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* ===== Sections & cards ===== */
+  .sections{display:grid;gap:28px;margin-top:8px}
+  .card{
+    background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);
+    padding:38px 42px;box-shadow:var(--shadow);
+    transition:box-shadow .35s ease;
+  }
+  .card:hover{box-shadow:var(--shadow-hover)}
+  .sec-head{
+    display:flex;align-items:baseline;gap:12px;margin-bottom:26px;
+    padding-bottom:16px;border-bottom:1px solid var(--line-2);
+  }
+  .sec-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.015em;margin:0;color:var(--ink)}
+  .sec-head .tag{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+  /* placeholder token */
+  .tok{
+    display:inline-block;padding:1px 9px;border-radius:6px;background:var(--blue-soft);color:var(--blue);
+    font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .tok.miss{background:var(--red-soft);color:var(--red)}
+
+  /* ===== Featured top news (Apple tiles: image on top) ===== */
+  .featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  @media(max-width:900px){.featured-grid{grid-template-columns:1fr}}
+  .feat-card{
+    background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease;
+  }
+  .feat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .feat-img{aspect-ratio:16/10;background:var(--line-2);position:relative;overflow:hidden}
+  .feat-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .feat-img .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .feat-body{padding:20px 24px 26px}
+  .feat-body .rank{display:inline-block;font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .feat-body h3{margin:0 0 7px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .feat-body p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55}
+  .feat-body .src{margin-top:10px;font-size:11.5px;color:var(--ink-3)}
+
+  /* ===== News card (image left + text right) ===== */
+  .news-card{display:flex;gap:26px;padding:26px 0;border-top:1px solid var(--line-2)}
+  .news-card:first-of-type{border-top:none;padding-top:2px}
+  .news-media{
+    flex:0 0 208px;aspect-ratio:4/3;border-radius:var(--radius-sm);overflow:hidden;background:var(--card-alt);position:relative;border:1px solid var(--line-2);
+  }
+  .news-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .news-media .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .news-body{flex:1;min-width:0}
+  .news-body h3{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .news-body p{margin:0 0 8px;color:var(--ink-2);font-size:14px;line-height:1.6}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+  .chip{font-size:11.5px;padding:4px 12px;border-radius:980px;background:var(--card-alt);color:var(--ink-2);border:1px solid var(--line-2)}
+  .chip.data{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .chip.up{background:rgba(52,199,89,.10);color:#1f8a3b;border-color:transparent}
+  .chip.down{background:var(--red-soft);color:var(--red);border-color:transparent}
+  .news-body .impact{font-size:13.5px;color:var(--ink);margin:6px 0}
+  .news-body .impact b{color:var(--blue);font-weight:600}
+  .news-body .src{font-size:11.5px;color:var(--ink-3)}
+  .section-note{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+  @media(max-width:640px){
+    .news-card{flex-direction:column;gap:16px}
+    .news-media{flex:0 0 auto;width:100%;aspect-ratio:16/9}
+  }
+
+  /* ===== Table (text only, Apple-clean) ===== */
+  .table-wrap{border:1px solid var(--line-2);border-radius:var(--radius-sm);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  thead th{background:var(--card-alt);color:var(--ink-2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr:hover{background:#fafafc}
+
+  /* ===== Conclusion blocks ===== */
+  .concl-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.concl-grid{grid-template-columns:1fr}}
+  .mini{background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:24px 26px}
+  .mini.risk{background:#fff7f6;border-color:#ffd9d6}
+  .mini h4{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .mini.risk h4{color:#c9251b}
+  .mini ul{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+  .mini li{margin:5px 0}
+
+  /* ===== Footer ===== */
+  .foot{margin-top:32px;padding:32px 4px 0;font-size:12px;color:var(--ink-3);line-height:1.85}
+  .foot .row{display:flex;gap:8px;flex-wrap:wrap}
+  .foot b{color:var(--ink-2)}
+  .divider{height:1px;background:var(--line-2);margin:18px 0}
+  .disclaimer{text-align:center;color:var(--ink-3);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- ===== 吸顶毛玻璃导航 ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="logo">简</div>
+      <div>
+        <h1>每日新闻简报</h1>
+        <div class="sub">Daily News Briefing · 图文要闻</div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill dot-blue">生成于 <span class="tok">2026-12-13 06:14</span></span>
+      <span class="pill">覆盖 <span class="tok">2026-12-12 00:00 – 2026-12-13 06:14（北京时间）</span></span>
+      <span class="pill"><span class="dot"></span> <span class="tok">多源核验完成 · 24个来源链接全部可访问</span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===== 首屏：一句话摘要（居中大字） ===== -->
+  <div class="hero">
+    <div class="label">One-Line Summary</div>
+    <div class="summary"><span class="tok">中央经济工作会议精神进入部委落实期，货币财政稳市信号齐发；海外美联储放鹰、油价大跌，周一关注欧盟制裁表决。</span></div>
+    <div class="meta">
+      <span>新闻截止 <span class="tok">2026-12-13 06:14</span></span>
+      <span>覆盖 8 个板块</span>
+      <span>北京时间 UTC+8</span>
+    </div>
+  </div>
+
+  <div class="sections">
+
+    <!-- ===== 板块 1：头条要闻（图文卡片，上图下文） ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>头条要闻</h2><span class="tag">Top Headlines</span></div>
+      <div class="featured-grid">
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="https://aka.doubaocdn.com/s/sA8FY0QP1e" alt="全国发展和改革工作会议现场" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 1</span>
+            <h3><span class="tok">部委密集开会落实中央经济工作会议部署</span></h3>
+            <p><span class="tok">中央经济工作会议闭幕后各部委密集部署：全国发展和改革工作会议（12月10日至11日）明确2027年九大重点任务；财政部、央行、国家医保局先后开会传达落实，扩内需、“人工智能+”与稳市场成为高频词。</span></p>
+            <div class="src">影响：<span class="tok">政策接续发力预期强化，基建、消费、AI产业链关注度上升</span> · 来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.ndrc.gov.cn/xwdt/xwfb/202612/t20261211_1410533_ext.html" target="_blank" rel="noopener">国家发改委官网 · 2026-12-11</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.gov.cn/yaowen/liebiao/202612/content_7088335.htm" target="_blank" rel="noopener">中国政府网 · 2026-12-10</a></span> · 图：<span class="tok">国家发改委官网（高弘杰 摄）</span></div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="https://v2.cri.cn/c89e53c6-0bc7-45ca-ac11-a385002d7d11/cb5a6d96-d0c4-4fd0-a895-b6135667d84a/image/217dc298-cccf-4a10-b46f-a118417aabf2.900x600.jpg?x-oss-process=image/resize,w_1200,limit_1/auto-orient,1/quality,Q_85" alt="特朗普签署拨款法案（报道配图）" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 2</span>
+            <h3><span class="tok">特朗普签署短期拨款法案化解美政府停摆</span></h3>
+            <p><span class="tok">当地时间12月12日，美国总统特朗普签署短期拨款法案，为大部分联邦机构提供资金至2027年3月19日，避免政府停摆；参议院11日晚表决通过，新一轮拨款谈判将在民主党掌控国会后展开。</span></p>
+            <div class="src">影响：<span class="tok">美国财政不确定性阶段性缓解，利好全球风险偏好回暖</span> · 来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://news.cri.cn/2026-12-13/3ee648a5-7320-48bc-8d7b-88d30330c553.html" target="_blank" rel="noopener">国际在线 · 2026-12-13</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://news.cctv.com/2026/12/12/ARTINIRWmDzh6ZxEiIL2zFKP261212.shtml" target="_blank" rel="noopener">央视网 · 2026-12-12</a></span> · 图：<span class="tok">国际在线（CRI）</span></div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="https://oss.cnstock.com/images_new/3/2026-12/12/2/202612122_brief.jpg" alt="上海证券报12月12日2版版面（晶华微案报道）" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 3</span>
+            <h3><span class="tok">证监会查处晶华微案 三中介先行赔付</span></h3>
+            <p><span class="tok">证监会12月11日通报：晶华微触及重大违法强制退市情形，上交所将启动退市程序，公司股票12月14日停牌一天、次日起实施退市风险警示；国泰海通证券、天健会计师事务所、德恒律师事务所将共同出资设立专项基金，对适格投资者先行赔付。</span></p>
+            <div class="src">影响：<span class="tok">财务造假“零容忍”与投资者保护并举，中介机构责任链条收紧</span> · 来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://paper.cnstock.com/html/2026-12/12/content_2300947.htm" target="_blank" rel="noopener">上海证券报 · 2026-12-12</a>（证监会消息 · 2026-12-11）</span> · 图：<span class="tok">上海证券报（版面截图）</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 2：宏观经济 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>宏观经济</h2><span class="tag">Macro · 金十数据 / 雪球</span></div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <img src="https://news.cgtn.com/news/2026-12-12/China-strengthens-capital-market-stabilization-framework-1SOqnRCIcvK/img/aace50fa1db04442b36d6f3380d4af12/aace50fa1db04442b36d6f3380d4af12.jpeg" alt="中国人民银行（CGTN报道配图）" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">央行：适度宽松货币政策 维护金融市场稳定</span></h3>
+          <p><span class="tok">央行党委会议（12月11日）传达学习中央经济工作会议精神：实施适度宽松的货币政策，综合运用降准降息等工具保持流动性充裕，保持社会综合融资成本低位运行，支持中央汇金发挥“类平准基金”功能，坚定维护股债汇市场稳定运行。</span></p>
+          <div class="chips">
+            <span class="chip data">定性：<span class="tok">宽松与稳市信号明确</span></span>
+            <span class="chip">时点：<span class="tok">会议12月11日 · 刊发12月12日</span></span>
+          </div>
+          <div class="impact">影响：<b><span class="tok">流动性预期与稳市机制双强化，利好市场风险偏好修复</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378470.html" target="_blank" rel="noopener">证券时报 · 2026-12-12</a></span> · 图：<span class="tok">CGTN</span></div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <img src="no-image" alt="未配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">财政部：明年实施更加积极有效的财政政策</span></h3>
+          <p><span class="tok">财政部党组会议（12月11日）传达学习中央经济工作会议精神：明年实施更加积极有效的财政政策，保持适当的财政赤字、债务规模和财政支出强度，发行超长期特别国债支持“两重”建设与“两新”工作。</span></p>
+          <div class="chips">
+            <span class="chip data">定性：<span class="tok">积极财政加力</span></span>
+            <span class="chip">时点：<span class="tok">会议12月11日 · 官网发布12月12日</span></span>
+          </div>
+          <div class="impact">影响：<b><span class="tok">财政扩张取向延续，基建、消费与民生领域资金保障预期增强</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/202612/t20261212_4006396.htm" target="_blank" rel="noopener">财政部官网 · 2026-12-12</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.cls.cn/detail/2560546" target="_blank" rel="noopener">财联社 · 2026-12-12</a></span> · 图：<span class="tok">未配图（财政部官网通稿未附图）</span></div>
+        </div>
+      </div>
+
+      <div class="section-note">待公布日程（未来 1–3 个交易日）：<span class="tok">① 12月14日（周一）：欧盟外长正式表决第22轮对俄制裁（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://app.xinhuanet.com/news/article.html?articleId=20261212223085c1674341219d8a5bf401bd9f82" target="_blank" rel="noopener">新华社 · 12-11</a>）；② 12月14日：*ST岭南摘牌（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378712.html" target="_blank" rel="noopener">证券时报</a>）；③ 12月15日（周二）10:00：国新办发布会介绍11月国民经济运行情况（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.china.com.cn/zhibo/content_118810001.htm" target="_blank" rel="noopener">中国网直播预告</a>）；④ 12月17日至18日：日本央行货币政策会议（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.boj.or.jp/en/about/calendar/" target="_blank" rel="noopener">日本银行官网日程</a>）</span> ｜ 本板块只呈现事件与定性解读，不含指标具体数值，详见来源链接。</div>
+    </section>
+
+    <!-- ===== 板块 3：A 股市场 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>A 股市场</h2><span class="tag">A-Share News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="no-image" alt="未配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">中证协发布保代执业规范 首为AI使用划红线</span></h3>
+          <p><span class="tok">中证协12月11日发布实施《保荐代表人执业行为规范》，共六章三十二条：严禁“只签不保”、细化违规入股情形，明确不得以人工智能辅助工具输出替代专业判断；离任责任不因人员更换而免除。</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">中介监管收紧</span></span></div>
+          <div class="impact">影响：<b><span class="tok">投行合规要求提升，头部券商规范优势凸显</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.sac.net.cn/xxgk/xhxx/gzdt/202612/t20261211_83036.html" target="_blank" rel="noopener">中证协官网 · 2026-12-11</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://paper.cnstock.com/html/2026-12/12/content_2300946.htm" target="_blank" rel="noopener">上海证券报 · 2026-12-12</a></span> · 图：<span class="tok">未配图（官网通稿未附图，报纸版面图已用于头条）</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="https://static-web.stcn.com/upload/wechat/20261212/BSTzhjFtsmagXiaoSxmFbVpqyUMbtGvRrp3ibsaoPAib82aBfj5D04JzzZngHCF1qdHPLt5z7O9Ghjm1tshia4K7VzKfyypQa19V3mgicjYMCM7E.png" alt="*ST岭南终止上市暨摘牌公告截图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">*ST岭南12月14日摘牌 退出深交所</span></h3>
+          <p><span class="tok">*ST岭南公告：公司股票及“岭南转债”已被深交所决定终止上市，将于12月14日摘牌（终止上市决定日期为11月27日）；公司为昔日生态文旅龙头，退市常态化下绩差股出清节奏加快。</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">退市出清</span></span></div>
+          <div class="impact">影响：<b><span class="tok">壳价值继续收缩，绩差股与小市值风格风险偏好承压</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378712.html" target="_blank" rel="noopener">证券时报 · 2026-12-12</a></span> · 图：<span class="tok">证券时报 / 公司公告</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性描述，不含指数点位、涨跌幅、成交额等数值。</div>
+    </section>
+
+    <!-- ===== 板块 4：港股与海外 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>港股与海外市场</h2><span class="tag">HK &amp; Global News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="no-image" alt="未配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">美股周五科技股反弹 费城半导体指数领涨</span></h3>
+          <p><span class="tok">当地时间12月11日美股收盘涨跌互现，科技股反弹买盘流入，大型科技股多数上涨，费城半导体指数大幅反弹领涨，博通、美光等芯片股表现强势；受油价大跌拖累，能源板块领跌。</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">科技反弹 · 能源承压</span></span></div>
+          <div class="impact">联动：<b><span class="tok">AI板块抛压阶段性缓和，但本周累计仍收跌，波动未消</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://cj.sina.com.cn/articles/view/7857201856/1d45362c001908x32e" target="_blank" rel="noopener">新浪财经 · 2026-12-12</a></span> · 图：<span class="tok">未配图（新浪文章正文无配图）</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="no-image" alt="未配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">美联储官员密集放鹰 1月加息预期升温</span></h3>
+          <p><span class="tok">美联储上周加息落地后，理事沃勒称最新利率展望释放“相当鹰派”信号、预计明年进一步加息，库克亦表态仍需更多加息；市场对1月再度加息的预期明显升温，美元走强压制风险资产估值。</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">紧缩预期升温</span></span></div>
+          <div class="impact">联动：<b><span class="tok">全球流动性预期收紧，成长股与新兴市场资产波动加大</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://finance.sina.com.cn/jjxw/2026-12-12/doc-inkcvtyq5474475.shtml" target="_blank" rel="noopener">新浪财经 · 2026-12-12</a></span> · 图：<span class="tok">未配图（新浪文章正文无配图）</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性联动，不含指数点位与涨跌幅数值。</div>
+    </section>
+
+    <!-- ===== 板块 5：政策与监管 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>政策与监管</h2><span class="tag">Policy &amp; Regulation</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>发布机构</th><th>事项</th><th>要点</th><th>影响板块</th><th>配图</th><th>来源 / 日期</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tok">国家医保局</span></td>
+            <td><span class="tok">2026年全国医疗保障工作会议（12月12日）</span></td>
+            <td><span class="tok">部署2027年重点工作：持续开展新批次国家组织药品和耗材集采，加快建设医保影像云，深入推进智慧医保与个人医保云试点，推动中国医药“走出去”。</span></td>
+            <td><span class="chip data"><span class="tok">医药 · 医疗信息化</span></span></td>
+            <td><span class="tok">未配图（官网通稿未附图）</span></td>
+            <td><span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.nhsa.gov.cn/art/2026/12/12/art_14_23635.html" target="_blank" rel="noopener">国家医保局官网 · 2026-12-12</a></span></td>
+          </tr>
+          <tr>
+            <td><span class="tok">香港交易所</span></td>
+            <td><span class="tok">GEM并入主板咨询文件（12月11日刊发）</span></td>
+            <td><span class="tok">建议废除《GEM上市规则》，在《主板上市规则》增设第18D章专章规管中小企业上市，现有GEM发行人重新归类为主板发行人；现正征求意见。</span></td>
+            <td><span class="chip data"><span class="tok">港股 · 中小市值 · 券商</span></span></td>
+            <td><span class="tok">未配图（咨询文件为PDF）</span></td>
+            <td><span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.hkex.com.hk/News/Regulatory-Announcements/2026/261211news?sc_lang=zh-cn" target="_blank" rel="noopener">香港交易所 · 2026-12-11</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://paper.cnstock.com/html/2026-12/12/content_2300945.htm" target="_blank" rel="noopener">上海证券报 · 2026-12-12</a></span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===== 板块 6：产业与科技 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>产业与科技</h2><span class="tag">Industry &amp; Tech</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="https://n.sinaimg.cn/spider20261212/552/w588h764/20261212/4d98-fa752c9ea543037538bd6bd2f0870fcb.jpg" alt="GPT-6.3 Astra实测文章配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">OpenAI发布GPT-6.3 Astra 力争2027年初上市</span></h3>
+          <p><span class="tok">OpenAI于当地时间12月11日发布新一代旗舰模型GPT-6.3 Astra：首次原生感知声音与视频，新增“持续模式”支持长时自主工作，用户额度与服务速度明显提升；另据知情人士，公司力争2027年初做好上市准备。</span></p>
+          <div class="chips"><span class="chip data"><span class="tok">AI竞赛升级</span></span></div>
+          <div class="impact">产业链影响：<b><span class="tok">多模态与长时Agent能力升级利好应用生态，算力需求预期继续抬升</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://36kr.com/p/4108553687549700" target="_blank" rel="noopener">36氪 · 2026-12-12</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://news.sina.cn/bignews/2026-12-12/detail-inkcwree5278437.d.html" target="_blank" rel="noopener">新浪财经 · 2026-12-12</a></span> · 图：<span class="tok">新浪财经</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="https://k.sinaimg.cn/n/sinakd20123/267/w640h427/20261212/ce3d-eb36dc2045184d57fcc392c23ea9afe5.jpg/w700d1q75cms.jpg" alt="2026昇腾开源软件大会现场" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">2026昇腾开源软件大会在京举办</span></h3>
+          <p><span class="tok">12月12日，2026昇腾开源软件大会在北京中关村国际创新中心举办：华为计算产品线总裁张熙伟表示，昇腾将进一步提升软件生态易用性、加速原生创新，支撑下一代更大规模模型预训练；头部模型厂商与主流开源社区共同探讨AI软件生态共建。</span></p>
+          <div class="chips"><span class="chip data"><span class="tok">国产算力生态</span></span></div>
+          <div class="impact">产业链影响：<b><span class="tok">开源生态降低AI落地门槛，国产算力链景气度延续</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://cj.sina.com.cn/articles/view/1346800393/50468b0900101m4vm" target="_blank" rel="noopener">新浪财经 · 2026-12-12</a>｜<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.hiascend.com/zh/activities/dynamic-news/836?id=836" target="_blank" rel="noopener">昇腾社区 · 2026-12-12</a></span> · 图：<span class="tok">新浪财经 / 昇腾社区</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 7：大宗商品与外汇 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>大宗商品与外汇</h2><span class="tag">Commodities &amp; FX</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="no-image" alt="未配图" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">国际油价大幅下跌至8月以来低位</span></h3>
+          <p><span class="tok">新华社纽约12月11日电：国际油价当日大幅下跌，跌至8月以来最低水平；主要背景为中东紧张局势缓和预期（以色列新政府12月10日就任）叠加需求担忧，欧美油气板块普跌。</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">供给担忧降温</span></span></div>
+          <div class="impact">影响：<b><span class="tok">输入型成本压力缓和利好中下游制造与航空物流，能源股短期承压</span></b></div>
+          <div class="src">来源：<span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.xinhuanet.com/fortune/20261212/93b88d8beff5464db2e167f93fdf4f58/c.html" target="_blank" rel="noopener">新华网（新华社纽约电） · 2026-12-12</a></span> · 图：<span class="tok">未配图（新华社通稿未附图）</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现事件与定性影响，不含商品价格、外汇牌价等数值。</div>
+    </section>
+
+    <!-- ===== 板块 8：明日关注与风险 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>明日关注与风险提示</h2><span class="tag">Watchlist &amp; Risk</span></div>
+      <div class="concl-grid">
+        <div class="mini">
+          <h4>明日关注清单（可验证）</h4>
+          <ul>
+            <li><span class="tok">12月14日（周一）欧盟外长正式表决第22轮对俄制裁 → 确认：方案获正式通过并延长制裁有效期；证伪：个别成员国再度搁置（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://app.xinhuanet.com/news/article.html?articleId=20261212223085c1674341219d8a5bf401bd9f82" target="_blank" rel="noopener">新华社</a>）</span></li>
+            <li><span class="tok">12月15日（周二）10:00 国新办发布会介绍11月国民经济运行情况 → 确认：如期举行并发布扩内需相关表述；证伪：日程或出席安排调整（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.china.com.cn/zhibo/content_118810001.htm" target="_blank" rel="noopener">中国网</a>）</span></li>
+            <li><span class="tok">12月14日 *ST岭南摘牌、12月15日 *ST晶华实施退市风险警示 → 确认：按期摘牌与警示实施；证伪：公司申请复核使进度生变（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378712.html" target="_blank" rel="noopener">证券时报</a>）</span></li>
+          </ul>
+        </div>
+        <div class="mini risk">
+          <h4>风险提示</h4>
+          <ul><li><span class="tok">推断：美联储官员密集放鹰后，若1月加息预期继续升温并被后续表态确认，全球成长股与AI资产或再度承压；前兆：美元持续走强、美债收益率上行、科技股尾盘放量走弱（<a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://finance.sina.com.cn/jjxw/2026-12-12/doc-inkcvtyq5474475.shtml" target="_blank" rel="noopener">新浪财经</a>）</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 结论区 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>结论 · 今日要点排序</h2><span class="tag">Conclusion</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>排序</th><th>新闻要点</th><th>来源</th><th>影响板块</th><th>持续性</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="tok">中央经济工作会议精神进入落实期：央行、财政部、发改委、医保局密集部署2027年工作</span></td><td><span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.ndrc.gov.cn/xwdt/xwfb/202612/t20261211_1410533_ext.html" target="_blank" rel="noopener">发改委官网</a> / <a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/202612/t20261212_4006396.htm" target="_blank" rel="noopener">财政部官网</a> / <a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378470.html" target="_blank" rel="noopener">证券时报</a></span></td><td><span class="tok">全市场 · 基建 · 消费 · AI</span></td><td><span class="tok">数周</span></td></tr>
+          <tr><td>2</td><td><span class="tok">海外宏观：美联储官员放鹰强化紧缩预期，国际油价大跌至8月以来低位</span></td><td><span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://finance.sina.com.cn/jjxw/2026-12-12/doc-inkcvtyq5474475.shtml" target="_blank" rel="noopener">新浪财经</a> / <a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://www.xinhuanet.com/fortune/20261212/93b88d8beff5464db2e167f93fdf4f58/c.html" target="_blank" rel="noopener">新华网</a></span></td><td><span class="tok">海外 · 大宗 · 航空</span></td><td><span class="tok">数日</span></td></tr>
+          <tr><td>3</td><td><span class="tok">监管与退市：保代新规出台、晶华微案先行赔付启动、*ST岭南12月14日摘牌</span></td><td><span class="tok"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="http://paper.cnstock.com/html/2026-12/12/content_2300946.htm" target="_blank" rel="noopener">上海证券报</a> / <a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="https://www.stcn.com/article/detail/4378712.html" target="_blank" rel="noopener">证券时报</a></span></td><td><span class="tok">券商 · 绩差股</span></td><td><span class="tok">数日</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== 页脚 ===== -->
+  <div class="foot">
+    <div class="row"><b>新闻与图片来源汇总：</b><span class="tok">国家发改委官网 · 中国政府网 · 国际在线 · 央视网 · 上海证券报（中国证券网） · 财政部官网 · 财联社 · 证券时报 · 国家医保局官网 · 香港交易所 · 新华网 · 新浪财经 · 36氪 · 昇腾社区 · 中国证券业协会官网 · 中国网 · 日本银行官网 · 新华社。全部来源链接均已验证可访问（200），跳转入口见各条新闻与上述栏目。</span></div>
+    <div class="divider"></div>
+    <div class="row"><b>未获取 / 未配图项：</b><span class="tok miss">①未配图5条：宏观经济·财政部条目、A股·保代新规条目、港股与海外两条、大宗商品·油价条目（源页均无正文配图，按纪律不强行配图）；②政策与监管表格“配图”为文本列，两条均标注未配图；③背景事件沿用并标注原始日期：中央经济工作会议（12月9日至10日）、发改委会议（12月10日至11日）、央行党委会议（12月11日）、欧盟制裁达成一致（12月11日）、以色列新政府就任（12月10日）；④OpenAI“力争2027年初上市准备”来自知情人士披露（新浪财经 · 12-12），尚待公司正式确认；⑤周日非交易日，A股/港股无当日行情，市场板块以周末新闻事件覆盖并标注日期。</span></div>
+    <div class="divider"></div>
+    <div>口径说明：本简报为图文新闻摘要，不包含任何指数点位、涨跌幅、经济指标数值、成交额、商品价格或外汇牌价；涉及此类主题仅作事件性与定性描述，具体数值请查阅来源链接。新闻时点统一为北京时间（UTC+8），海外事件已换算。配图优先取自新闻源公开图片，无合适图片则标注「未配图」。</div>
+    <div class="disclaimer">本简报为公开信息整理，不构成投资建议。　·　生成时间 <span class="tok">2026-12-13 06:14</span>　·　北京时间 UTC+8</div>
+  </div>
+
+</div>
+</body>
+</html>
