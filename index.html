@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>每日新闻简报 · 2026年12月12日</title>
+<!--
+  本页由《每日新闻简报》模板（daily_news_briefing.html）填充生成：
+  新闻内容取自 2026-12-11 ~ 12-12 公开报道（北京时间），按模板口径仅作事件性与定性描述，
+  不含指数点位、涨跌幅、经济数据数值、成交额、商品价格等；配图未抓取新闻源版权图片，统一标注「未配图」。
+-->
+<style>
+  /* ===== Apple-style design tokens ===== */
+  :root{
+    --bg:#fbfbfd;          /* Apple page background */
+    --card:#ffffff;
+    --card-alt:#f5f5f7;    /* Apple secondary surface */
+    --ink:#1d1d1f;         /* Apple near-black */
+    --ink-2:#6e6e73;
+    --ink-3:#86868b;
+    --line:#d2d2d7;
+    --line-2:#e8e8ed;
+    --blue:#0071e3;        /* Apple system blue */
+    --blue-soft:rgba(0,113,227,.08);
+    --green:#34c759;
+    --red:#ff3b30;
+    --red-soft:rgba(255,59,48,.08);
+    --amber:#ff9500;
+    --radius:22px;
+    --radius-sm:14px;
+    --shadow:0 4px 24px rgba(0,0,0,.04);
+    --shadow-hover:0 12px 34px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:0 22px 80px}
+
+  /* ===== Frosted-glass sticky nav (Apple global nav feel) ===== */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,251,253,.72);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .nav-inner{max-width:1200px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:34px;height:34px;border-radius:10px;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:16px;letter-spacing:0;
+  }
+  .brand h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .brand .sub{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 13px;border-radius:980px;background:var(--card);border:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);white-space:nowrap;
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .pill.dot-blue .dot{background:var(--blue)}
+  .pill.dot-amber .dot{background:var(--amber)}
+
+  /* ===== Hero (Apple product-hero: centered large type) ===== */
+  .hero{text-align:center;padding:72px 16px 56px}
+  .hero .label{font-size:12px;color:var(--ink-3);font-weight:500;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
+  .hero .summary{
+    font-size:clamp(30px,4.6vw,52px);font-weight:600;color:var(--ink);
+    line-height:1.08;letter-spacing:-.02em;max-width:920px;margin:0 auto;
+  }
+  .hero .meta{margin-top:22px;font-size:13px;color:var(--ink-3);display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+  .hero .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* ===== Sections & cards ===== */
+  .sections{display:grid;gap:28px;margin-top:8px}
+  .card{
+    background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);
+    padding:38px 42px;box-shadow:var(--shadow);
+    transition:box-shadow .35s ease;
+  }
+  .card:hover{box-shadow:var(--shadow-hover)}
+  .sec-head{
+    display:flex;align-items:baseline;gap:12px;margin-bottom:26px;
+    padding-bottom:16px;border-bottom:1px solid var(--line-2);
+  }
+  .sec-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.015em;margin:0;color:var(--ink)}
+  .sec-head .tag{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+  /* placeholder token */
+  .tok{
+    display:inline-block;padding:1px 9px;border-radius:6px;background:var(--blue-soft);color:var(--blue);
+    font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .tok.miss{background:var(--red-soft);color:var(--red)}
+
+  /* ===== Featured top news (Apple tiles: image on top) ===== */
+  .featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  @media(max-width:900px){.featured-grid{grid-template-columns:1fr}}
+  .feat-card{
+    background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease;
+  }
+  .feat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .feat-img{aspect-ratio:16/10;background:var(--line-2);position:relative;overflow:hidden}
+  .feat-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .feat-img .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .feat-body{padding:20px 24px 26px}
+  .feat-body .rank{display:inline-block;font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .feat-body h3{margin:0 0 7px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .feat-body p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55}
+  .feat-body .src{margin-top:10px;font-size:11.5px;color:var(--ink-3)}
+
+  /* ===== News card (image left + text right) ===== */
+  .news-card{display:flex;gap:26px;padding:26px 0;border-top:1px solid var(--line-2)}
+  .news-card:first-of-type{border-top:none;padding-top:2px}
+  .news-media{
+    flex:0 0 208px;aspect-ratio:4/3;border-radius:var(--radius-sm);overflow:hidden;background:var(--card-alt);position:relative;border:1px solid var(--line-2);
+  }
+  .news-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .news-media .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .news-body{flex:1;min-width:0}
+  .news-body h3{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .news-body p{margin:0 0 8px;color:var(--ink-2);font-size:14px;line-height:1.6}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+  .chip{font-size:11.5px;padding:4px 12px;border-radius:980px;background:var(--card-alt);color:var(--ink-2);border:1px solid var(--line-2)}
+  .chip.data{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .chip.up{background:rgba(52,199,89,.10);color:#1f8a3b;border-color:transparent}
+  .chip.down{background:var(--red-soft);color:var(--red);border-color:transparent}
+  .news-body .impact{font-size:13.5px;color:var(--ink);margin:6px 0}
+  .news-body .impact b{color:var(--blue);font-weight:600}
+  .news-body .src{font-size:11.5px;color:var(--ink-3)}
+  .section-note{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+  @media(max-width:640px){
+    .news-card{flex-direction:column;gap:16px}
+    .news-media{flex:0 0 auto;width:100%;aspect-ratio:16/9}
+  }
+
+  /* ===== Table (text only, Apple-clean) ===== */
+  .table-wrap{border:1px solid var(--line-2);border-radius:var(--radius-sm);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  thead th{background:var(--card-alt);color:var(--ink-2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr:hover{background:#fafafc}
+
+  /* ===== Conclusion blocks ===== */
+  .concl-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.concl-grid{grid-template-columns:1fr}}
+  .mini{background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:24px 26px}
+  .mini.risk{background:#fff7f6;border-color:#ffd9d6}
+  .mini h4{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .mini.risk h4{color:#c9251b}
+  .mini ul{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+  .mini li{margin:5px 0}
+
+  /* ===== Footer ===== */
+  .foot{margin-top:32px;padding:32px 4px 0;font-size:12px;color:var(--ink-3);line-height:1.85}
+  .foot .row{display:flex;gap:8px;flex-wrap:wrap}
+  .foot b{color:var(--ink-2)}
+  .divider{height:1px;background:var(--line-2);margin:18px 0}
+  .disclaimer{text-align:center;color:var(--ink-3);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- ===== 吸顶毛玻璃导航 ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="logo">简</div>
+      <div>
+        <h1>每日新闻简报</h1>
+        <div class="sub">Daily News Briefing · 图文要闻</div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill dot-blue">生成于 2026-12-12 19:25</span>
+      <span class="pill">覆盖 12月11日–12日（北京时间）</span>
+      <span class="pill"><span class="dot"></span> 新闻已联网核验</span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===== 首屏：一句话摘要（居中大字） ===== -->
+  <div class="hero">
+    <div class="label">One-Line Summary</div>
+    <div class="summary">中央经济工作会议定调明年宏观政策，美联储再度加息扰动全球市场；国内粮食再获丰收，G20峰会即将启幕。</div>
+    <div class="meta">
+      <span>新闻截止 2026-12-12 19:00</span>
+      <span>覆盖 8 个板块</span>
+      <span>北京时间 UTC+8</span>
+    </div>
+  </div>
+
+  <div class="sections">
+
+    <!-- ===== 板块 1：头条要闻（图文卡片，上图下文） ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>头条要闻</h2><span class="tag">Top Headlines</span></div>
+      <div class="featured-grid">
+        <div class="feat-card">
+          <div class="feat-img">
+            <div class="no-img" style="display:flex">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 1</span>
+            <h3>习近平将赴美出席二十国集团领导人峰会</h3>
+            <p>应美国总统邀请，国家主席习近平将于12月13日至16日赴迈阿密出席二十国集团领导人第二十一次峰会，全球主要经济体将围绕世界经济、贸易与气候等议题协调立场。</p>
+            <div class="src">影响：提升中美与全球宏观政策协调预期，关注峰会成果对贸易与产业链的指引 · 来源：央视新闻 · 图：未配图</div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <div class="no-img" style="display:flex">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 2</span>
+            <h3>中央经济工作会议在北京举行</h3>
+            <p>会议总结2026年经济工作、部署2027年经济工作，提出实施积极有为的宏观政策，把扩大内需战略和就业优先战略摆在突出位置，并加强对人工智能就业影响的监测评估与有效应对。</p>
+            <div class="src">影响：为明年财政、货币与产业政策定调，提振扩内需、稳增长政策加码预期 · 来源：新华社 / 中国政府网 · 图：未配图</div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <div class="no-img" style="display:flex">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 3</span>
+            <h3>全年粮食再获丰收 连续三年高位稳定</h3>
+            <p>国家统计局12月11日发布全年粮食生产数据，2026年我国粮食生产实现增产丰收，产量连续三年稳定在高位，为稳物价、保民生与粮食安全提供坚实支撑。</p>
+            <div class="src">影响：利好种业、农化与农业机械化产业链，夯实物价温和可控基础 · 来源：国家统计局 / 央视网 · 图：未配图</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 2：宏观经济 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>宏观经济</h2><span class="tag">Macro · 金十数据 / 雪球</span></div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>中央经济工作会议释放多重政策信号</h3>
+          <p>会议强调坚持稳中求进工作总基调，实施积极有为的宏观政策、更加积极有效的财政支出；提出搞活各类经营主体、支持创业带动就业，充分发挥中小微企业和服务业吸纳就业作用。</p>
+          <div class="chips">
+            <span class="chip data">定性：利好 · 政策加码</span>
+            <span class="chip">时点：12月11日–12日（北京）</span>
+          </div>
+          <div class="impact">影响：<b>扩内需、稳就业主线明确，关注财政发力与消费、民生领域增量政策</b></div>
+          <div class="src">来源：中国政府网 / 腾讯新闻 · 图：未配图</div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>「十五五」开局良好 经济运行总体平稳</h3>
+          <p>会议侧记显示，前三季度经济运行总体平稳、增长在主要经济体中位居前列；新质生产力引领带动作用增强，人工智能赋能千行百业，全国统一大市场建设取得积极进展，外贸进出口快速增长。</p>
+          <div class="chips">
+            <span class="chip data">定性：中性偏多 · 基本面</span>
+            <span class="chip">时点：12月11日</span>
+          </div>
+          <div class="impact">影响：<b>增强市场对基本面与产业升级的信心，利于风险偏好修复</b></div>
+          <div class="src">来源：中国政府网 · 图：未配图</div>
+        </div>
+      </div>
+
+      <div class="section-note">待公布日程（未来 1–3 个交易日）：G20领导人第二十一次峰会（12月13–16日，迈阿密）；12月LPR报价窗口；港股新股招股与定价日程（如晶存科技）。｜ 本板块只呈现事件与定性解读，不含指标具体数值，详见来源链接。</div>
+    </section>
+
+    <!-- ===== 板块 3：A 股市场 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>A 股市场</h2><span class="tag">A-Share News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>三大指数集体收跌 科技与贵金属板块领跌</h3>
+          <p>12月11日A股午后震荡回升但三大指数集体收跌，半导体、电脑硬件、贵金属板块领跌，部分前期强势个股回调明显；全天个股涨多跌少，两市成交较上一交易日放量。</p>
+          <div class="chips"><span class="chip data">定性：偏弱 · 高低切换</span></div>
+          <div class="impact">影响：<b>高位科技与资源股波动加大，资金向防御与政策受益方向轮动</b></div>
+          <div class="src">来源：证券时报 / 36氪 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>消费板块逆势走强 扩内需预期提前布局</h3>
+          <p>收评显示消费板块逆势走强，市场围绕中央经济工作会议扩内需、稳就业的政策主线提前布局，岁末年初资金偏好低估值与政策受益方向。</p>
+          <div class="chips"><span class="chip data">定性：结构性机会</span></div>
+          <div class="impact">影响：<b>关注大消费、社服零售等内需链条的持续性</b></div>
+          <div class="src">来源：证券时报 · 人民财讯 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性描述，不含指数点位、涨跌幅、成交额等数值。</div>
+    </section>
+
+    <!-- ===== 板块 4：港股与海外 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>港股与海外市场</h2><span class="tag">HK &amp; Global News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>美股遭遇逾一年最广抛售 波动显著加剧</h3>
+          <p>高盛交易台数据显示，周四美股遭遇逾一年以来覆盖面最广的抛售，标普500全部板块齐跌，抛售压力自科技股蔓延至整个市场；美国11月CPI偏热、AI融资风险与流动性收缩共同施压，趋势资金或进一步转向防御。</p>
+          <div class="chips"><span class="chip data">定性：风险偏好收缩</span></div>
+          <div class="impact">联动：<b>全球权益市场承压，港股与A股科技成长板块短期波动或加大</b></div>
+          <div class="src">来源：华尔街见闻 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>美联储再度加息 海外流动性收紧预期升温</h3>
+          <p>美联储最新议息会议宣布再度加息，多数官员预计明年将继续加息以抑制通胀；市场对明年初再度加息的预期明显升温，实际利率与持有成本上行令全球资产定价承压。另据市场报道，美股「23小时交易」机制首周运行平稳，科技股领跑交易活动。</p>
+          <div class="chips"><span class="chip data">定性：偏空 · 流动性</span></div>
+          <div class="impact">联动：<b>美元与美债收益率走高，新兴市场资金面与港股流动性面临考验</b></div>
+          <div class="src">来源：信达国际 / 新浪财经 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性联动，不含指数点位与涨跌幅数值。</div>
+    </section>
+
+    <!-- ===== 板块 5：政策与监管 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>政策与监管</h2><span class="tag">Policy &amp; Regulation</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>发布机构</th><th>事项</th><th>要点</th><th>影响板块</th><th>配图</th><th>来源 / 日期</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>证监会</td>
+            <td>《违规转让证券案件行政处罚实施规则》</td>
+            <td>自12月1日起施行，全面完善减持规则体系，严厉打击各类违规减持</td>
+            <td><span class="chip data">资本市场</span></td>
+            <td>未配图</td>
+            <td>中国新闻网 · 12月新规</td>
+          </tr>
+          <tr>
+            <td>国家发展改革委</td>
+            <td>《电网公平开放监管办法》</td>
+            <td>12月4日公开发布，规范电网接入与公平开放，促进新能源消纳与电力市场建设</td>
+            <td><span class="chip data">能源电力</span></td>
+            <td>未配图</td>
+            <td>国家发展改革委官网 · 12月4日</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===== 板块 6：产业与科技 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>产业与科技</h2><span class="tag">Industry &amp; Tech</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>昇腾生态加速完善 头部大模型厂商深化合作</h3>
+          <p>12月12日2026昇腾开源软件大会期间，华为昇腾表示与主流生态在功能与使用效率上已基本相当，将构建全新生态体系；国内算力厂商与大模型厂商的合作正从模型迁移适配走向底层技术联合创新。</p>
+          <div class="chips"><span class="chip data">利好 · 国产算力</span></div>
+          <div class="impact">产业链影响：<b>国产AI算力与应用生态正循环强化，关注算力产业链与软件适配伙伴</b></div>
+          <div class="src">来源：每日经济新闻 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>全球半导体销售额维持高增 AI预期现分歧</h3>
+          <p>美国半导体行业协会（SIA）数据显示，10月全球半导体销售额环比继续增长、同比大幅提升，AI需求仍是主要驱动；部分机构对AI算力远期增长预期有所下修，行业进入「高景气与预期博弈」阶段。</p>
+          <div class="chips"><span class="chip data">中性偏多 · 景气延续</span></div>
+          <div class="impact">产业链影响：<b>半导体设备、存储与先进封装链条景气延续，需关注估值与预期差波动</b></div>
+          <div class="src">来源：SIA / 东方财富研报 · 图：未配图</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 7：大宗商品与外汇 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>大宗商品与外汇</h2><span class="tag">Commodities &amp; FX</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <div class="no-img" style="display:flex">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3>金饰克价集体上调 现货黄金震荡回升</h3>
+          <p>12月12日国内品牌金饰克价集体上调，现货黄金反弹，机构数据显示COMEX黄金投机净多头继续增加；此前受加息预期与实际利率抬升压制，年内国际金价明显回调，多家机构下调金价目标，市场聚焦美联储政策路径与通胀数据对金价的指引。</p>
+          <div class="chips"><span class="chip data">定性：波动加大</span></div>
+          <div class="impact">影响：<b>贵金属股与黄金消费链短期情绪回暖，但利率环境仍构成压制</b></div>
+          <div class="src">来源：中新经纬 / 财联社 · 图：未配图</div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现事件与定性影响，不含商品价格、外汇牌价等数值。</div>
+    </section>
+
+    <!-- ===== 板块 8：明日关注与风险 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>明日关注与风险提示</h2><span class="tag">Watchlist &amp; Risk</span></div>
+      <div class="concl-grid">
+        <div class="mini">
+          <h4>明日关注清单（可验证）</h4>
+          <ul>
+            <li>G20领导人第二十一次峰会开幕（12月13–16日，迈阿密），关注中美互动与全球议题成果</li>
+            <li>中央经济工作会议政策解读持续发酵，关注部委增量政策与扩内需细则落地节奏</li>
+            <li>两轮大范围雨雪冰冻过程对交通、电力与农业生产的影响；港股新股招股与定价进展</li>
+          </ul>
+        </div>
+        <div class="mini risk">
+          <h4>风险提示</h4>
+          <ul><li>海外通胀与加息路径引发全球流动性收紧，权益与贵金属波动放大；AI板块高位融资与预期下修风险；年末资金面波动与高位股回撤风险。</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 结论区 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>结论 · 今日要点排序</h2><span class="tag">Conclusion</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>排序</th><th>新闻要点</th><th>来源</th><th>影响板块</th><th>持续性</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>中央经济工作会议定调2027年宏观政策，扩内需与就业优先摆上突出位置</td><td>中国政府网</td><td>大消费 / 基建</td><td>中期持续</td></tr>
+          <tr><td>2</td><td>美联储再度加息叠加CPI偏热，全球风险资产波动加大</td><td>华尔街见闻</td><td>科技成长 / 港股</td><td>短期扰动</td></tr>
+          <tr><td>3</td><td>昇腾生态大会显示国产AI算力生态加速成熟，产业链合作深化</td><td>每日经济新闻</td><td>AI算力 / 半导体</td><td>中期主线</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== 页脚 ===== -->
+  <div class="foot">
+    <div class="row"><b>新闻与图片来源汇总：</b>央视新闻、新华社 / 中国政府网、国家统计局、证券时报、36氪、华尔街见闻、信达国际、新浪财经、每日经济新闻、SIA / 东方财富研报、中新经纬、财联社、中国新闻网、国家发展改革委官网</div>
+    <div class="divider"></div>
+    <div class="row"><b>未获取 / 未配图项：</b>全部 12 处新闻配图未获取——云端部署环境未抓取新闻源版权图片，按模板规则统一标注「未配图」；涉及行情与经济数据的具体系数按简报口径不予列示。</div>
+    <div class="divider"></div>
+    <div>口径说明：本简报为图文新闻摘要，不包含任何指数点位、涨跌幅、经济指标数值、成交额、商品价格或外汇牌价；涉及此类主题仅作事件性与定性描述，具体数值请查阅来源链接。新闻时点统一为北京时间（UTC+8），海外事件已换算。配图优先取自新闻源公开图片，无合适图片则标注「未配图」。</div>
+    <div class="disclaimer">本简报为公开信息整理，不构成投资建议。　·　生成时间 2026-12-12 19:25　·　北京时间 UTC+8</div>
+  </div>
+
+</div>
+</body>
+</html>
