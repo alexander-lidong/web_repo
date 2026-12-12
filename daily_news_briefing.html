@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>每日新闻简报</title>
+<!--
+  模板说明（供云端运行 Agent 阅读）：
+  1. 本页为《每日新闻简报》静态单页模板，入口文件名 daily_news_briefing.html（部署时重命名为 index.html）。
+  2. 本简报只展示【新闻内容 + 配图】，不展示任何指数/指标的具体数值；所有 {{TOKEN}} 中不得填入点位、涨跌幅、经济数据数值、成交额、商品价格等。
+  3. 只替换各板块的新闻内容、配图、摘要、结论、来源与脚注；不得增删一级板块、不得改板块顺序。
+  4. 所有待替换内容已用 {{TOKEN}} 占位标记，请逐一对齐替换；缺失新闻填「未获取」，缺失图片填「未配图」并在备注说明原因。
+  5. 板块顺序与标题保持不变：头条要闻 / 宏观经济 / A股市场 / 港股与海外 / 政策与监管 / 产业与科技 / 大宗商品与外汇 / 明日关注与风险。
+  6. 结论四项（一句话摘要、要点排序表、明日观察清单、风险提示）必须完整保留。
+-->
+<style>
+  /* ===== Apple-style design tokens ===== */
+  :root{
+    --bg:#fbfbfd;          /* Apple page background */
+    --card:#ffffff;
+    --card-alt:#f5f5f7;    /* Apple secondary surface */
+    --ink:#1d1d1f;         /* Apple near-black */
+    --ink-2:#6e6e73;
+    --ink-3:#86868b;
+    --line:#d2d2d7;
+    --line-2:#e8e8ed;
+    --blue:#0071e3;        /* Apple system blue */
+    --blue-soft:rgba(0,113,227,.08);
+    --green:#34c759;
+    --red:#ff3b30;
+    --red-soft:rgba(255,59,48,.08);
+    --amber:#ff9500;
+    --radius:22px;
+    --radius-sm:14px;
+    --shadow:0 4px 24px rgba(0,0,0,.04);
+    --shadow-hover:0 12px 34px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:0 22px 80px}
+
+  /* ===== Frosted-glass sticky nav (Apple global nav feel) ===== */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,251,253,.72);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .nav-inner{max-width:1200px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:34px;height:34px;border-radius:10px;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:16px;letter-spacing:0;
+  }
+  .brand h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .brand .sub{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 13px;border-radius:980px;background:var(--card);border:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);white-space:nowrap;
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .pill.dot-blue .dot{background:var(--blue)}
+  .pill.dot-amber .dot{background:var(--amber)}
+
+  /* ===== Hero (Apple product-hero: centered large type) ===== */
+  .hero{text-align:center;padding:72px 16px 56px}
+  .hero .label{font-size:12px;color:var(--ink-3);font-weight:500;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
+  .hero .summary{
+    font-size:clamp(30px,4.6vw,52px);font-weight:600;color:var(--ink);
+    line-height:1.08;letter-spacing:-.02em;max-width:920px;margin:0 auto;
+  }
+  .hero .meta{margin-top:22px;font-size:13px;color:var(--ink-3);display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+  .hero .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* ===== Sections & cards ===== */
+  .sections{display:grid;gap:28px;margin-top:8px}
+  .card{
+    background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);
+    padding:38px 42px;box-shadow:var(--shadow);
+    transition:box-shadow .35s ease;
+  }
+  .card:hover{box-shadow:var(--shadow-hover)}
+  .sec-head{
+    display:flex;align-items:baseline;gap:12px;margin-bottom:26px;
+    padding-bottom:16px;border-bottom:1px solid var(--line-2);
+  }
+  .sec-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.015em;margin:0;color:var(--ink)}
+  .sec-head .tag{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+  /* placeholder token */
+  .tok{
+    display:inline-block;padding:1px 9px;border-radius:6px;background:var(--blue-soft);color:var(--blue);
+    font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .tok.miss{background:var(--red-soft);color:var(--red)}
+
+  /* ===== Featured top news (Apple tiles: image on top) ===== */
+  .featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  @media(max-width:900px){.featured-grid{grid-template-columns:1fr}}
+  .feat-card{
+    background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease;
+  }
+  .feat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .feat-img{aspect-ratio:16/10;background:var(--line-2);position:relative;overflow:hidden}
+  .feat-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .feat-img .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .feat-body{padding:20px 24px 26px}
+  .feat-body .rank{display:inline-block;font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .feat-body h3{margin:0 0 7px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .feat-body p{margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55}
+  .feat-body .src{margin-top:10px;font-size:11.5px;color:var(--ink-3)}
+
+  /* ===== News card (image left + text right) ===== */
+  .news-card{display:flex;gap:26px;padding:26px 0;border-top:1px solid var(--line-2)}
+  .news-card:first-of-type{border-top:none;padding-top:2px}
+  .news-media{
+    flex:0 0 208px;aspect-ratio:4/3;border-radius:var(--radius-sm);overflow:hidden;background:var(--card-alt);position:relative;border:1px solid var(--line-2);
+  }
+  .news-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .news-media .no-img{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;background:var(--card-alt)}
+  .news-body{flex:1;min-width:0}
+  .news-body h3{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .news-body p{margin:0 0 8px;color:var(--ink-2);font-size:14px;line-height:1.6}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+  .chip{font-size:11.5px;padding:4px 12px;border-radius:980px;background:var(--card-alt);color:var(--ink-2);border:1px solid var(--line-2)}
+  .chip.data{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .chip.up{background:rgba(52,199,89,.10);color:#1f8a3b;border-color:transparent}
+  .chip.down{background:var(--red-soft);color:var(--red);border-color:transparent}
+  .news-body .impact{font-size:13.5px;color:var(--ink);margin:6px 0}
+  .news-body .impact b{color:var(--blue);font-weight:600}
+  .news-body .src{font-size:11.5px;color:var(--ink-3)}
+  .section-note{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+  @media(max-width:640px){
+    .news-card{flex-direction:column;gap:16px}
+    .news-media{flex:0 0 auto;width:100%;aspect-ratio:16/9}
+  }
+
+  /* ===== Table (text only, Apple-clean) ===== */
+  .table-wrap{border:1px solid var(--line-2);border-radius:var(--radius-sm);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  thead th{background:var(--card-alt);color:var(--ink-2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr:hover{background:#fafafc}
+
+  /* ===== Conclusion blocks ===== */
+  .concl-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.concl-grid{grid-template-columns:1fr}}
+  .mini{background:var(--card-alt);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:24px 26px}
+  .mini.risk{background:#fff7f6;border-color:#ffd9d6}
+  .mini h4{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .mini.risk h4{color:#c9251b}
+  .mini ul{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+  .mini li{margin:5px 0}
+
+  /* ===== Footer ===== */
+  .foot{margin-top:32px;padding:32px 4px 0;font-size:12px;color:var(--ink-3);line-height:1.85}
+  .foot .row{display:flex;gap:8px;flex-wrap:wrap}
+  .foot b{color:var(--ink-2)}
+  .divider{height:1px;background:var(--line-2);margin:18px 0}
+  .disclaimer{text-align:center;color:var(--ink-3);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- ===== 吸顶毛玻璃导航 ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="logo">简</div>
+      <div>
+        <h1>每日新闻简报</h1>
+        <div class="sub">Daily News Briefing · 图文要闻</div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill dot-blue">生成于 <span class="tok">{{REPORT_TIME}}</span></span>
+      <span class="pill">覆盖 <span class="tok">{{COVERAGE_WINDOW}}</span></span>
+      <span class="pill"><span class="dot"></span> <span class="tok">{{DATA_STATUS}}</span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===== 首屏：一句话摘要（居中大字） ===== -->
+  <div class="hero">
+    <div class="label">One-Line Summary</div>
+    <div class="summary"><span class="tok">{{ONE_LINE_SUMMARY}}</span></div>
+    <div class="meta">
+      <span>新闻截止 <span class="tok">{{DATA_CUTOFF}}</span></span>
+      <span>覆盖 8 个板块</span>
+      <span>北京时间 UTC+8</span>
+    </div>
+  </div>
+
+  <div class="sections">
+
+    <!-- ===== 板块 1：头条要闻（图文卡片，上图下文） ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>头条要闻</h2><span class="tag">Top Headlines</span></div>
+      <div class="featured-grid">
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="{{TOP1_IMG_URL}}" alt="{{TOP1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 1</span>
+            <h3><span class="tok">{{TOP1_TITLE}}</span></h3>
+            <p><span class="tok">{{TOP1_SUMMARY}}</span></p>
+            <div class="src">影响：<span class="tok">{{TOP1_IMPACT}}</span> · 来源：<span class="tok">{{TOP1_SOURCE}}</span> · 图：<span class="tok">{{TOP1_IMG_CREDIT}}</span></div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="{{TOP2_IMG_URL}}" alt="{{TOP2_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 2</span>
+            <h3><span class="tok">{{TOP2_TITLE}}</span></h3>
+            <p><span class="tok">{{TOP2_SUMMARY}}</span></p>
+            <div class="src">影响：<span class="tok">{{TOP2_IMPACT}}</span> · 来源：<span class="tok">{{TOP2_SOURCE}}</span> · 图：<span class="tok">{{TOP2_IMG_CREDIT}}</span></div>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img">
+            <img src="{{TOP3_IMG_URL}}" alt="{{TOP3_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="no-img">未配图</div>
+          </div>
+          <div class="feat-body">
+            <span class="rank">Top 3</span>
+            <h3><span class="tok">{{TOP3_TITLE}}</span></h3>
+            <p><span class="tok">{{TOP3_SUMMARY}}</span></p>
+            <div class="src">影响：<span class="tok">{{TOP3_IMPACT}}</span> · 来源：<span class="tok">{{TOP3_SOURCE}}</span> · 图：<span class="tok">{{TOP3_IMG_CREDIT}}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 2：宏观经济 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>宏观经济</h2><span class="tag">Macro · 金十数据 / 雪球</span></div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{MACRO1_IMG_URL}}" alt="{{MACRO1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{MACRO1_TITLE}}</span></h3>
+          <p><span class="tok">{{MACRO1_SUMMARY}}</span></p>
+          <div class="chips">
+            <span class="chip data">定性：<span class="tok">{{MACRO1_TAG}}</span></span>
+            <span class="chip">时点：<span class="tok">{{MACRO1_TIME}}</span></span>
+          </div>
+          <div class="impact">影响：<b><span class="tok">{{MACRO1_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{MACRO1_SRC}}</span> · 图：<span class="tok">{{MACRO1_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{MACRO2_IMG_URL}}" alt="{{MACRO2_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{MACRO2_TITLE}}</span></h3>
+          <p><span class="tok">{{MACRO2_SUMMARY}}</span></p>
+          <div class="chips">
+            <span class="chip data">定性：<span class="tok">{{MACRO2_TAG}}</span></span>
+            <span class="chip">时点：<span class="tok">{{MACRO2_TIME}}</span></span>
+          </div>
+          <div class="impact">影响：<b><span class="tok">{{MACRO2_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{MACRO2_SRC}}</span> · 图：<span class="tok">{{MACRO2_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+
+      <div class="section-note">待公布日程（未来 1–3 个交易日）：<span class="tok">{{UPCOMING_EVENTS}}</span> ｜ 本板块只呈现事件与定性解读，不含指标具体数值，详见来源链接。</div>
+    </section>
+
+    <!-- ===== 板块 3：A 股市场 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>A 股市场</h2><span class="tag">A-Share News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{ASTOCK1_IMG_URL}}" alt="{{ASTOCK1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{ASTOCK1_TITLE}}</span></h3>
+          <p><span class="tok">{{ASTOCK1_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">{{ASTOCK1_TAG}}</span></span></div>
+          <div class="impact">影响：<b><span class="tok">{{ASTOCK1_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{ASTOCK1_SRC}}</span> · 图：<span class="tok">{{ASTOCK1_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{ASTOCK2_IMG_URL}}" alt="{{ASTOCK2_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{ASTOCK2_TITLE}}</span></h3>
+          <p><span class="tok">{{ASTOCK2_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">{{ASTOCK2_TAG}}</span></span></div>
+          <div class="impact">影响：<b><span class="tok">{{ASTOCK2_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{ASTOCK2_SRC}}</span> · 图：<span class="tok">{{ASTOCK2_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性描述，不含指数点位、涨跌幅、成交额等数值。</div>
+    </section>
+
+    <!-- ===== 板块 4：港股与海外 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>港股与海外市场</h2><span class="tag">HK &amp; Global News</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{GLOBAL1_IMG_URL}}" alt="{{GLOBAL1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{GLOBAL1_TITLE}}</span></h3>
+          <p><span class="tok">{{GLOBAL1_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">{{GLOBAL1_TAG}}</span></span></div>
+          <div class="impact">联动：<b><span class="tok">{{GLOBAL1_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{GLOBAL1_SRC}}</span> · 图：<span class="tok">{{GLOBAL1_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{GLOBAL2_IMG_URL}}" alt="{{GLOBAL2_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{GLOBAL2_TITLE}}</span></h3>
+          <p><span class="tok">{{GLOBAL2_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">{{GLOBAL2_TAG}}</span></span></div>
+          <div class="impact">联动：<b><span class="tok">{{GLOBAL2_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{GLOBAL2_SRC}}</span> · 图：<span class="tok">{{GLOBAL2_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现新闻事件与定性联动，不含指数点位与涨跌幅数值。</div>
+    </section>
+
+    <!-- ===== 板块 5：政策与监管 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>政策与监管</h2><span class="tag">Policy &amp; Regulation</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>发布机构</th><th>事项</th><th>要点</th><th>影响板块</th><th>配图</th><th>来源 / 日期</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tok">{{POL1_ORG}}</span></td>
+            <td><span class="tok">{{POL1_DOC}}</span></td>
+            <td><span class="tok">{{POL1_POINT}}</span></td>
+            <td><span class="chip data"><span class="tok">{{POL1_SECTOR}}</span></span></td>
+            <td><span class="tok">{{POL1_IMG}}</span></td>
+            <td><span class="tok">{{POL1_SRC}}</span></td>
+          </tr>
+          <tr>
+            <td><span class="tok">{{POL2_ORG}}</span></td>
+            <td><span class="tok">{{POL2_DOC}}</span></td>
+            <td><span class="tok">{{POL2_POINT}}</span></td>
+            <td><span class="chip data"><span class="tok">{{POL2_SECTOR}}</span></span></td>
+            <td><span class="tok">{{POL2_IMG}}</span></td>
+            <td><span class="tok">{{POL2_SRC}}</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===== 板块 6：产业与科技 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>产业与科技</h2><span class="tag">Industry &amp; Tech</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{IND1_IMG_URL}}" alt="{{IND1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{IND1_TITLE}}</span></h3>
+          <p><span class="tok">{{IND1_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data"><span class="tok">{{IND1_TAG}}</span></span></div>
+          <div class="impact">产业链影响：<b><span class="tok">{{IND1_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{IND1_SRC}}</span> · 图：<span class="tok">{{IND1_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{IND2_IMG_URL}}" alt="{{IND2_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{IND2_TITLE}}</span></h3>
+          <p><span class="tok">{{IND2_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data"><span class="tok">{{IND2_TAG}}</span></span></div>
+          <div class="impact">产业链影响：<b><span class="tok">{{IND2_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{IND2_SRC}}</span> · 图：<span class="tok">{{IND2_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 板块 7：大宗商品与外汇 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>大宗商品与外汇</h2><span class="tag">Commodities &amp; FX</span></div>
+      <div class="news-card">
+        <div class="news-media">
+          <img src="{{CMD1_IMG_URL}}" alt="{{CMD1_IMG_ALT}}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="no-img">未配图</div>
+        </div>
+        <div class="news-body">
+          <h3><span class="tok">{{CMD1_TITLE}}</span></h3>
+          <p><span class="tok">{{CMD1_SUMMARY}}</span></p>
+          <div class="chips"><span class="chip data">定性：<span class="tok">{{CMD1_TAG}}</span></span></div>
+          <div class="impact">影响：<b><span class="tok">{{CMD1_IMPACT}}</span></b></div>
+          <div class="src">来源：<span class="tok">{{CMD1_SRC}}</span> · 图：<span class="tok">{{CMD1_IMG_CREDIT}}</span></div>
+        </div>
+      </div>
+      <div class="section-note">本板块只呈现事件与定性影响，不含商品价格、外汇牌价等数值。</div>
+    </section>
+
+    <!-- ===== 板块 8：明日关注与风险 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>明日关注与风险提示</h2><span class="tag">Watchlist &amp; Risk</span></div>
+      <div class="concl-grid">
+        <div class="mini">
+          <h4>明日关注清单（可验证）</h4>
+          <ul>
+            <li><span class="tok">{{WATCH1}}</span></li>
+            <li><span class="tok">{{WATCH2}}</span></li>
+            <li><span class="tok">{{WATCH3}}</span></li>
+          </ul>
+        </div>
+        <div class="mini risk">
+          <h4>风险提示</h4>
+          <ul><li><span class="tok">{{RISK}}</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 结论区 ===== -->
+    <section class="card">
+      <div class="sec-head"><h2>结论 · 今日要点排序</h2><span class="tag">Conclusion</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>排序</th><th>新闻要点</th><th>来源</th><th>影响板块</th><th>持续性</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="tok">{{KEY1_POINT}}</span></td><td><span class="tok">{{KEY1_SRC}}</span></td><td><span class="tok">{{KEY1_SECTOR}}</span></td><td><span class="tok">{{KEY1_DUR}}</span></td></tr>
+          <tr><td>2</td><td><span class="tok">{{KEY2_POINT}}</span></td><td><span class="tok">{{KEY2_SRC}}</span></td><td><span class="tok">{{KEY2_SECTOR}}</span></td><td><span class="tok">{{KEY2_DUR}}</span></td></tr>
+          <tr><td>3</td><td><span class="tok">{{KEY3_POINT}}</span></td><td><span class="tok">{{KEY3_SRC}}</span></td><td><span class="tok">{{KEY3_SECTOR}}</span></td><td><span class="tok">{{KEY3_DUR}}</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== 页脚 ===== -->
+  <div class="foot">
+    <div class="row"><b>新闻与图片来源汇总：</b><span class="tok">{{SOURCES_SUMMARY}}</span></div>
+    <div class="divider"></div>
+    <div class="row"><b>未获取 / 未配图项：</b><span class="tok miss">{{MISSING_FIELDS}}</span></div>
+    <div class="divider"></div>
+    <div>口径说明：本简报为图文新闻摘要，不包含任何指数点位、涨跌幅、经济指标数值、成交额、商品价格或外汇牌价；涉及此类主题仅作事件性与定性描述，具体数值请查阅来源链接。新闻时点统一为北京时间（UTC+8），海外事件已换算。配图优先取自新闻源公开图片，无合适图片则标注「未配图」。</div>
+    <div class="disclaimer">本简报为公开信息整理，不构成投资建议。　·　生成时间 <span class="tok">{{REPORT_TIME}}</span>　·　北京时间 UTC+8</div>
+  </div>
+
+</div>
+</body>
+</html>
