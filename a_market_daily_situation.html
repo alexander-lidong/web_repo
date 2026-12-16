@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A股每日复盘仪表盘 · 2026-12-10</title>
+<title>A股每日复盘仪表盘 · 2026-12-16</title>
 <style>
   :root{
     --bg:#0a0e13;
@@ -267,789 +267,731 @@
 <body>
 <div class="wrap">
 
-  <!-- ============ HEADER ============ -->
   <header>
     <div class="h-top">
       <div class="h-left">
         <h1>A股每日复盘仪表盘</h1>
-        <span class="h-date">2026-12-10 · 星期四</span>
-        <span class="h-tag">盘后深度复盘 · 版本A</span>
+        <span class="h-date">2026-12-16 · 星期三</span>
+        <span class="h-tag">盘后复盘 · 数据已核对</span>
       </div>
       <div class="h-meta">
-        数据基准：<b>12-10 15:00 收盘</b>｜两融 <b>12-09 T+1</b><br>
-        报告生成：<b>2026-12-10 15:16</b>｜外围为 <b>12-09 纽约收盘 + 12-10 亚太</b><br>
-        数据来源：中证指数公司 / 交易所 / 财联社 / westock / neodata
+        数据基准：<b>12-16 15:00 收盘</b>｜两融 <b>12-15 T+1（未获取）</b><br>
+        报告生成：<b>2026-12-16 15:33</b>｜外围为 <b>12-15 纽约收盘 + 12-16 港股盘中</b><br>
+        数据来源：腾讯财经行情 / 同花顺涨停池 / 新浪财经全A快照
       </div>
     </div>
     <div class="verdict">
-      <b>放量普涨、冲高回落</b>；消费与设备双线扩散，小微盘占优，情绪由退潮转修复但高度未破。
+      <b>单极行情：光模块吸金、创业板独红</b>；3,943 家下跌、跌停 26 家，分化到极致。
     </div>
   </header>
 
-  <!-- ============ KPI ============ -->
   <section>
     <div class="kpi-grid">
-      <div class="kpi up">
-        <div class="kpi-label">上证指数</div>
-        <div class="kpi-val up-t">3,652.71</div>
-        <div class="kpi-sub"><span class="up-t">+0.49%</span> · +17.64 点</div>
-      </div>
-      <div class="kpi bl">
-        <div class="kpi-label">两市成交额</div>
-        <div class="kpi-val">16,673<span style="font-size:12px;font-weight:500;color:var(--txt3)"> 亿</span></div>
-        <div class="kpi-sub"><span class="up-t">+2,454.54 亿</span>（+17.3%）</div>
-      </div>
-      <div class="kpi up">
+      <div class="kpi dn">
         <div class="kpi-label">涨跌家数</div>
-        <div class="kpi-val"><span class="up-t">4,671</span><span style="color:var(--txt3);font-size:15px;font-weight:500"> / </span><span class="dn-t">786</span></div>
-        <div class="kpi-sub">平 126 · 涨跌比 <b style="color:var(--up2)">5.94 : 1</b></div>
+        <div class="kpi-val"><span class="up-t">1,513</span><span style="color:var(--txt3);font-size:15px;font-weight:500"> / </span><span class="dn-t">3,943</span></div>
+        <div class="kpi-sub">平 124 · 涨跌比 <b style="color:var(--dn2)">0.38 : 1</b></div>
+      </div>
+      <div class="kpi dn">
+        <div class="kpi-label">涨停 / 跌停</div>
+        <div class="kpi-val"><span class="up-t">32</span><span style="color:var(--txt3);font-size:15px;font-weight:500"> / </span><span class="dn-t">26</span></div>
+        <div class="kpi-sub">涨停连降两日（51→41→32）</div>
+      </div>
+      <div class="kpi dn">
+        <div class="kpi-label">封板率 / 炸板率</div>
+        <div class="kpi-val">56<span style="font-size:12px;color:var(--txt3)">%</span> <span style="color:var(--txt3);font-size:13px">/</span> <span style="font-size:15px;color:#f6bd63">43.9%</span></div>
+        <div class="kpi-sub">触及涨停仅 57 家（前一日 71）</div>
+      </div>
+      <div class="kpi dn">
+        <div class="kpi-label">最高连板高度</div>
+        <div class="kpi-val">3<span style="font-size:12px;color:var(--txt3)"> 板</span></div>
+        <div class="kpi-sub">首开股份 · 连板股仅 5 只</div>
+      </div>
+      <div class="kpi am">
+        <div class="kpi-label">两市成交额</div>
+        <div class="kpi-val">1.40<span style="font-size:12px;color:var(--txt3)"> 万亿</span></div>
+        <div class="kpi-sub">较前一日 +502 亿（+3.7%）· 20 日均量 <b style="color:var(--dn2)">−17.3%</b></div>
       </div>
       <div class="kpi up">
-        <div class="kpi-label">涨停 / 跌停</div>
-        <div class="kpi-val"><span class="up-t">60</span><span style="color:var(--txt3);font-size:15px;font-weight:500"> / </span><span class="dn-t">6</span></div>
-        <div class="kpi-sub">不含 ST 与未开板新股</div>
-      </div>
-      <div class="kpi am">
-        <div class="kpi-label">封板率 / 炸板率</div>
-        <div class="kpi-val">72<span style="font-size:12px;color:var(--txt3)">%</span> <span style="color:var(--txt3);font-size:13px">/</span> <span style="font-size:15px;color:#f6bd63">27.85%</span></div>
-        <div class="kpi-sub">昨日 57% / 25%</div>
-      </div>
-      <div class="kpi am">
-        <div class="kpi-label">最高连板高度</div>
-        <div class="kpi-val">5<span style="font-size:12px;color:var(--txt3)"> 板</span></div>
-        <div class="kpi-sub">西安饮食 · 与昨日持平 · 5→6 晋级 0%</div>
+        <div class="kpi-label">创业板指</div>
+        <div class="kpi-val up-t">+1.29<span style="font-size:12px;color:var(--txt3)">%</span></div>
+        <div class="kpi-sub">唯一强势宽基 · 振幅 3.79% · 收在 63.9%</div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 1 指数全景 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">01</span><h2>指数全景 · 12 只宽基</h2>
-      <span class="note">研判要点：涨跌幅呈严格市值单调递减；「收盘位置」比涨跌幅更能反映多空真实态度</span>
+      <span class="idx">01</span><h2>指数全景 · 创业板独红，红利收在最低</h2>
+      <span class="note">5 涨 6 跌且幅度都不大，但收盘位置差异极大：红利 0.1%、创业板 63.9%</span>
     </div>
-    <div class="card" style="padding:6px 14px 10px">
+    <div class="card">
       <table>
         <thead>
           <tr>
-            <th>指数</th><th>收盘</th><th>涨跌幅</th><th>涨跌幅形态</th><th>成交额</th>
-            <th>振幅</th><th>收盘位于日内区间</th>
+            <th>指数</th><th>收盘</th><th>涨跌幅</th><th>涨跌幅形态</th>
+            <th>成交额（亿）</th><th>振幅</th><th>收盘位于日内区间</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="name">上证指数</td><td>3,652.71</td>
-            <td class="up-t" style="font-weight:700">+0.49%</td>
-            <td><div class="dbar"><i class="p" style="width:12.25%"></i></div></td>
-            <td>8,037.81 亿</td><td>1.41%</td>
-            <td><div class="posbar"><i style="left:calc(48% - 1.5px)"></i></div><span class="pos-tag pt-mid">48.0%</span></td>
+            <td class="name">上证指数</td><td>3,622.14</td>
+            <td class="dn-t" style="font-weight:700">−0.15%</td>
+            <td><div class="dbar"><i class="n" style="width:3.75%"></i></div></td>
+            <td>6,620.28</td><td>0.89%</td>
+            <td><div class="posbar"><i style="left:calc(48.5% - 1.5px)"></i></div><span class="pos-tag pt-mid">48.5%</span></td>
           </tr>
           <tr>
-            <td class="name">深证成指</td><td>10,795.10</td>
-            <td class="up-t" style="font-weight:700">+1.20%</td>
-            <td><div class="dbar"><i class="p" style="width:30%"></i></div></td>
-            <td>8,634.95 亿</td><td>2.37%</td>
-            <td><div class="posbar"><i style="left:calc(42% - 1.5px)"></i></div><span class="pos-tag pt-mid">42.0%</span></td>
+            <td class="name">深证成指</td><td>10,806.19</td>
+            <td class="up-t" style="font-weight:700">+0.32%</td>
+            <td><div class="dbar"><i class="p" style="width:8%"></i></div></td>
+            <td>7,397.11</td><td>2.12%</td>
+            <td><div class="posbar"><i style="left:calc(54.8% - 1.5px)"></i></div><span class="pos-tag pt-mid">54.8%</span></td>
           </tr>
           <tr>
-            <td class="name">创业板指</td><td>2,339.31</td>
-            <td class="up-t" style="font-weight:700">+1.52%</td>
-            <td><div class="dbar"><i class="p" style="width:38%"></i></div></td>
-            <td>3,968.84 亿*</td><td>3.58%</td>
-            <td><div class="posbar"><i style="left:calc(29.5% - 1.5px)"></i></div><span class="pos-tag pt-low">29.5%</span></td>
+            <td class="name">创业板指</td><td>2,359.21</td>
+            <td class="up-t" style="font-weight:700">+1.29%</td>
+            <td><div class="dbar"><i class="p" style="width:32.25%"></i></div></td>
+            <td>3,433.85*</td><td>3.79%</td>
+            <td><div class="posbar"><i style="left:calc(63.9% - 1.5px)"></i></div><span class="pos-tag pt-mid">63.9%</span></td>
           </tr>
           <tr>
-            <td class="name">科创50</td><td>1,387.14</td>
-            <td class="up-t" style="font-weight:700">+0.44%</td>
-            <td><div class="dbar"><i class="p" style="width:11%"></i></div></td>
-            <td>1,329.03 亿*</td><td style="color:var(--amber);font-weight:700">7.01%</td>
-            <td><div class="posbar"><i style="left:calc(9.2% - 1.5px)"></i></div><span class="pos-tag pt-low">9.2% 极低</span></td>
+            <td class="name">科创50</td><td>1,343.79</td>
+            <td class="dn-t" style="font-weight:700">−0.00%</td>
+            <td><div class="dbar"><i class="n" style="width:0.5%"></i></div></td>
+            <td>969.57*</td><td>3.75%</td>
+            <td><div class="posbar"><i style="left:calc(41.6% - 1.5px)"></i></div><span class="pos-tag pt-mid">41.6%</span></td>
           </tr>
           <tr>
-            <td class="name">北证50</td><td>823.76</td>
-            <td class="up-t" style="font-weight:700">+0.98%</td>
-            <td><div class="dbar"><i class="p" style="width:24.5%"></i></div></td>
+            <td class="name">北证50</td><td>827.72</td>
+            <td class="up-t" style="font-weight:700">+0.38%</td>
+            <td><div class="dbar"><i class="p" style="width:9.5%"></i></div></td>
+            <td>91.37 亿*</td><td>3.14%</td>
+            <td><div class="posbar"><i style="left:calc(52.0% - 1.5px)"></i></div><span class="pos-tag pt-mid">52.0%</span></td>
+          </tr>
+          <tr>
+            <td class="name">沪深300</td><td>3,995.20</td>
+            <td class="up-t" style="font-weight:700">+0.10%</td>
+            <td><div class="dbar"><i class="p" style="width:2.5%"></i></div></td>
+            <td>4,043.73 亿*</td><td>1.20%</td>
+            <td><div class="posbar"><i style="left:calc(62.6% - 1.5px)"></i></div><span class="pos-tag pt-mid">62.6%</span></td>
+          </tr>
+          <tr>
+            <td class="name">中证500</td><td>6,562.12</td>
+            <td class="up-t" style="font-weight:700">+0.08%</td>
+            <td><div class="dbar"><i class="p" style="width:2%"></i></div></td>
+            <td>2,470.88</td><td>1.93%</td>
+            <td><div class="posbar"><i style="left:calc(36.5% - 1.5px)"></i></div><span class="pos-tag pt-mid">36.5%</span></td>
+          </tr>
+          <tr>
+            <td class="name">中证1000</td><td>6,192.54</td>
+            <td class="dn-t" style="font-weight:700">−0.05%</td>
+            <td><div class="dbar"><i class="n" style="width:1.25%"></i></div></td>
+            <td>2,786.97</td><td>2.29%</td>
+            <td><div class="posbar"><i style="left:calc(44.4% - 1.5px)"></i></div><span class="pos-tag pt-mid">44.4%</span></td>
+          </tr>
+          <tr>
+            <td class="name">上证180</td><td>9,084.57</td>
+            <td class="dn-t" style="font-weight:700">−0.09%</td>
+            <td><div class="dbar"><i class="n" style="width:2.25%"></i></div></td>
+            <td>2,123.73</td><td>0.89%</td>
+            <td><div class="posbar"><i style="left:calc(60.4% - 1.5px)"></i></div><span class="pos-tag pt-mid">60.4%</span></td>
+          </tr>
+          <tr>
+            <td class="name">中证红利</td><td>5,575.57</td>
+            <td class="dn-t" style="font-weight:700">−0.55%</td>
+            <td><div class="dbar"><i class="n" style="width:13.75%"></i></div></td>
+            <td>469.54</td><td>1.11%</td>
+            <td><div class="posbar"><i style="left:calc(0.1% - 1.5px)"></i></div><span class="pos-tag pt-low">0.1%</span></td>
+          </tr>
+          <tr>
+            <td class="name">上证50</td><td>2,777.63</td>
+            <td class="dn-t" style="font-weight:700">−0.01%</td>
+            <td><div class="dbar"><i class="n" style="width:0.25%"></i></div></td>
+            <td>1,104.87 亿*</td><td>0.91%</td>
+            <td><div class="posbar"><i style="left:calc(74.1% - 1.5px)"></i></div><span class="pos-tag pt-high">74.1%</span></td>
+          </tr>
+          <tr>
+            <td class="name">中证2000 / 微盘股</td>
             <td class="sm">未获取</td><td class="sm">未获取</td>
-            <td class="sm">未获取</td>
-          </tr>
-          <tr>
-            <td class="name">沪深300</td><td>4,016.95</td>
-            <td class="up-t" style="font-weight:700">+0.53%</td>
-            <td><div class="dbar"><i class="p" style="width:13.25%"></i></div></td>
-            <td class="sm">未获取</td><td class="sm">未获取</td>
-            <td class="sm">未获取</td>
-          </tr>
-          <tr>
-            <td class="name">中证500</td><td>6,561.45</td>
-            <td class="up-t" style="font-weight:700">+1.04%</td>
-            <td><div class="dbar"><i class="p" style="width:26%"></i></div></td>
-            <td>3,240.34 亿</td><td>3.02%</td>
-            <td><div class="posbar"><i style="left:calc(34.4% - 1.5px)"></i></div><span class="pos-tag pt-mid">34.4%</span></td>
-          </tr>
-          <tr>
-            <td class="name">中证1000</td><td>6,188.10</td>
-            <td class="up-t" style="font-weight:700">+1.18%</td>
-            <td><div class="dbar"><i class="p" style="width:29.5%"></i></div></td>
-            <td>3,300.26 亿</td><td>3.10%</td>
-            <td><div class="posbar"><i style="left:calc(49.3% - 1.5px)"></i></div><span class="pos-tag pt-mid">49.3%</span></td>
-          </tr>
-          <tr>
-            <td class="name">中证2000</td><td>2,596.35</td>
-            <td class="up-t" style="font-weight:700">+1.63%</td>
-            <td><div class="dbar"><i class="p" style="width:40.75%"></i></div></td>
-            <td>3,117.34 亿</td><td>2.85%</td>
-            <td><div class="posbar"><i style="left:calc(67% - 1.5px)"></i></div><span class="pos-tag pt-high">67.0%</span></td>
-          </tr>
-          <tr>
-            <td class="name">微盘股（同花顺概念）</td><td>1,374.14</td>
-            <td class="up-t" style="font-weight:700">+1.83%</td>
-            <td><div class="dbar"><i class="p" style="width:45.75%"></i></div></td>
-            <td>395.11 亿</td><td>2.63%</td>
-            <td><div class="posbar"><i style="left:calc(76.1% - 1.5px)"></i></div><span class="pos-tag pt-high">76.1%</span></td>
-          </tr>
-          <tr>
-            <td class="name">中证红利</td><td>5,518.56</td>
-            <td class="up-t" style="font-weight:700">+0.20%</td>
-            <td><div class="dbar"><i class="p" style="width:5%"></i></div></td>
-            <td>602.36 亿</td><td>0.82%</td>
-            <td><div class="posbar"><i style="left:calc(87.8% - 1.5px)"></i></div><span class="pos-tag pt-high">87.8% 贴顶</span></td>
-          </tr>
-          <tr>
-            <td class="name">上证50</td><td>2,822.84</td>
-            <td class="dn-t" style="font-weight:700">−0.03%</td>
-            <td><div class="dbar"><i class="n" style="width:0.75%"></i></div></td>
+            <td><div class="dbar"></div></td>
             <td class="sm">未获取</td><td class="sm">未获取</td>
             <td class="sm">未获取</td>
           </tr>
         </tbody>
       </table>
-      <div style="font-size:10.5px;color:var(--txt3);padding:8px 2px 0;line-height:1.6">
-        * 创业板指 / 科创50 的「成交额」为指数样本股合计口径，不等于全市场成交额。沪深300 − 中证2000 价差 = <b style="color:var(--txt2)">−1.10pp</b>；微盘 − 上证50 价差 = <b style="color:var(--txt2)">+1.86pp</b>。
-        收盘位置 =（收盘 − 日内最低）÷（日内最高 − 日内最低）。
+      <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.65">
+        * 带 * 的「成交额」为指数样本股合计口径。收盘位置 =（收盘 − 日内最低）÷（日内最高 − 日内最低）。
+        中证2000 / 微盘股：本次未取得可用数据源，<b>未获取，不作推断</b>。数据来源：腾讯财经指数行情（12-16 15:00 收盘）。
       </div>
     </div>
   </section>
 
-  <!-- ============ 2 市场宽度 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">02</span><h2>市场宽度 · 比指数更重要</h2>
-      <span class="note">83.7% 个股上涨，是 12-04 以来最健康的一天；但高度未打开</span>
+      <span class="idx">02</span><h2>市场宽度 · 指数没跌，个股在跌</h2>
+      <span class="note">3,943 家下跌、中位数 −0.84%、跌停 26 家；涨停从 51→41→32 连降三日</span>
     </div>
     <div class="grid" style="grid-template-columns:1.35fr 1fr;align-items:start">
 
       <div class="card">
         <div class="stack">
-          <div class="s-up" style="width:83.7%">上涨 4,671（83.7%）</div>
-          <div class="s-flat" style="width:2.2%;font-size:9px">126</div>
-          <div class="s-dn" style="width:14.1%">下跌 786（14.1%）</div>
+          <div class="s-up" style="width:27.1%">上涨 1,513（27.1%）</div>
+          <div class="s-flat" style="width:2.2%;font-size:9px">124</div>
+          <div class="s-dn" style="width:70.7%">下跌 3,943（70.7%）</div>
         </div>
         <div class="stack-legend">
           <span><i class="dot" style="background:var(--up)"></i>上涨</span>
           <span><i class="dot" style="background:#4a5a6d"></i>平盘</span>
           <span><i class="dot" style="background:var(--dn)"></i>下跌</span>
-          <span style="margin-left:auto;color:var(--txt3)">涨跌家数比 <b style="color:var(--up2)">5.94 : 1</b></span>
+          <span style="margin-left:auto;color:var(--txt3)">涨跌家数比 <b style="color:var(--dn2)">0.38 : 1</b></span>
         </div>
 
         <div class="mini-grid" style="margin-top:12px">
-          <div class="mini"><div class="l">全部A股涨跌幅中位数</div><div class="v" style="color:var(--txt3);font-size:13px">未获取</div><div class="s">推断显著为正（非实测）</div></div>
-          <div class="mini"><div class="l">涨幅 &gt;5% 家数</div><div class="v" style="color:var(--txt3);font-size:13px">未获取</div><div class="s">无一手披露</div></div>
-          <div class="mini"><div class="l">跌幅 &gt;5% 家数</div><div class="v" style="color:var(--txt3);font-size:13px">未获取</div><div class="s">无一手披露</div></div>
-          <div class="mini"><div class="l">触及涨停家数</div><div class="v">≈ 79</div><div class="s">封板 57 + 炸板 22</div></div>
-          <div class="mini"><div class="l">连板 / 首板</div><div class="v">13 <span style="font-size:11px;color:var(--txt3)">/ 47</span></div><div class="s">首板占比 77%</div></div>
-          <div class="mini"><div class="l">昨日涨停股今日</div><div class="v up-t">+2.91%</div><div class="s">平均溢价 +2.89%</div></div>
-          <div class="mini"><div class="l">高开率 / 获利率</div><div class="v">60<span style="font-size:10px;color:var(--txt3)">%</span> <span style="color:var(--txt3);font-size:11px">/</span> 62<span style="font-size:10px;color:var(--txt3)">%</span></div><div class="s">兑现型而非加速型</div></div>
-          <div class="mini"><div class="l">跌停结构</div><div class="v">6 <span style="font-size:11px;color:var(--txt3)">家</span></div><div class="s">全为 ST/个体风险，无板块效应</div></div>
+          <div class="mini"><div class="l">全部A股涨跌幅中位数</div><div class="v dn-t" style="font-size:15px">−0.84%</div><div class="s">实测 · 5,580 只含北交所</div></div>
+          <div class="mini"><div class="l">涨幅 &gt;5% 家数</div><div class="v">127</div><div class="s">涨幅 &gt;9.8% 共 48 家</div></div>
+          <div class="mini"><div class="l">跌幅 &gt;5% 家数</div><div class="v dn-t">128</div><div class="s">跌幅 &gt;9.8% 共 38 家</div></div>
+          <div class="mini"><div class="l">触及 / 封住 / 炸板</div><div class="v">57 <span style="font-size:11px;color:var(--txt3)">/ 32 / 25</span></div><div class="s">封板率 56.1%（前一日 57.7%）</div></div>
+          <div class="mini"><div class="l">连板 / 首板</div><div class="v">5 <span style="font-size:11px;color:var(--txt3)">/ 27</span></div><div class="s">连板数 15→7→5</div></div>
+          <div class="mini"><div class="l">前一日涨停股次日</div><div class="v">+0.44%</div><div class="s">中位数 −1.09%、仅 45% 上涨（40 只样本）</div></div>
+          <div class="mini"><div class="l">封板 / 炸板率</div><div class="v">56.1<span style="font-size:10px;color:var(--txt3)">%</span> <span style="color:var(--txt3);font-size:11px">/</span> <span style="font-size:13px">43.9%</span></div><div class="s">连续三日炸板率 ≥42%</div></div>
+          <div class="mini"><div class="l">跌停结构</div><div class="v dn-t">26 <span style="font-size:11px;color:var(--txt3)">家</span></div><div class="s">卧龙新能、华电辽能、好当家、南宁百货等</div></div>
         </div>
       </div>
 
       <div class="card">
-        <div style="font-size:11px;color:var(--txt3);margin-bottom:9px">连板梯队与晋级率 · 高度锁死 5 板</div>
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:9px">连板梯队与晋级率 · 高度困在 3 板（同花顺涨停池）</div>
         <div class="ladder">
           <div class="rung">
-            <div class="h">5 板</div>
-            <div class="b"><span class="chip">西安饮食 <em>7天5板 +10.07%</em></span></div>
-          </div>
-          <div class="rung r4">
-            <div class="h">4 板</div>
-            <div class="b"><span class="chip">会稽山 <em>口径分歧 +7.06%未封</em></span></div>
+            <div class="h">3 板</div>
+            <div class="b"><span class="chip">首开股份 <em>地产</em></span></div>
           </div>
           <div class="rung r3">
-            <div class="h">3 板</div>
+            <div class="h">2 板</div>
             <div class="b">
-              <span class="chip">二六三 <em>算力</em></span>
-              <span class="chip">百傲化学 <em>存储</em></span>
-              <span class="chip">诚邦股份 <em>封装</em></span>
-              <span class="chip">银宝山新 <em>设备</em></span>
-              <span class="chip">荣丰控股 <em>6天3板</em></span>
-              <span class="chip">绿康生化 <em>4天3板</em></span>
+              <span class="chip">广宇集团 <em>地产</em></span>
+              <span class="chip">兆威机电 <em>机器人</em></span>
+              <span class="chip">电科芯片 <em>芯片</em></span>
+              <span class="chip">铁流股份 <em>汽车零部件</em></span>
             </div>
           </div>
           <div class="rung r2">
-            <div class="h">2 板</div>
-            <div class="b">
-              <span class="chip">东信和平</span><span class="chip">华新精科</span><span class="chip">设计总院</span>
-              <span class="chip">峨眉山A</span><span class="chip">宏柏新材</span><span class="chip">快克智能</span><span class="chip">西藏旅游</span>
-            </div>
+            <div class="h">首板</div>
+            <div class="b"><span class="chip">约 27 家 <em>集中在机器人、光模块、汽车</em></span></div>
           </div>
           <div class="rung r1">
-            <div class="h">首板</div>
-            <div class="b"><span class="chip">约 47 家 <em>封住率 68%</em></span></div>
+            <div class="h">断板 / 跌停</div>
+            <div class="b">
+              <span class="chip" style="color:var(--txt3)">大连热电 <em>3板断 +3.75%</em></span>
+              <span class="chip" style="color:var(--txt3)">西安饮食 <em>跌停 −10.03%</em></span>
+            </div>
           </div>
         </div>
 
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:7px">各档晋级率</div>
+          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:7px">各档晋级率（按 12-15 连板基数计算）</div>
           <div style="display:flex;flex-direction:column;gap:5px">
-            <div class="flow-row"><div class="nm sm">1 → 2</div><div class="bar-in"><i style="width:21%"></i></div><div class="vl">21%</div></div>
-            <div class="flow-row"><div class="nm sm">2 → 3</div><div class="bar-in"><i style="width:40%"></i></div><div class="vl">20–40%</div></div>
-            <div class="flow-row"><div class="nm sm">3 → 4</div><div class="bar-in"><i style="width:33%"></i></div><div class="vl">33%</div></div>
-            <div class="flow-row"><div class="nm sm" style="color:var(--up2)">4 → 5</div><div class="bar-in"><i style="width:0.5%;background:var(--up)"></i></div><div class="vl up-t">0%</div></div>
-            <div class="flow-row"><div class="nm sm" style="color:var(--up2)">5 → 6</div><div class="bar-in"><i style="width:0.5%;background:var(--up)"></i></div><div class="vl up-t">0%</div></div>
+            <div class="flow-row"><div class="nm sm">1 → 2</div><div class="bar-in"><i style="width:12%"></i></div><div class="vl">11.8%</div></div>
+            <div class="flow-row"><div class="nm sm">2 → 3</div><div class="bar-in"><i style="width:17%"></i></div><div class="vl">16.7%</div></div>
+            <div class="flow-row"><div class="nm sm" style="color:var(--up2)">3 → 4</div><div class="bar-in"><i style="width:0.5%;background:var(--up)"></i></div><div class="vl up-t">0%</div></div>
           </div>
+          <div style="margin-top:7px;font-size:10px;color:var(--txt3);line-height:1.5">1→2 仅 11.8%、连板股仅 5 只、最高 3 板且 3→4 为 0——剔除光模块后，短线情绪已接近冰点（推断）。</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 3 风格梯度 + 近6日节奏 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">03</span><h2>风格梯度 · 与近 6 日节奏</h2>
-      <span class="note">市值单调下沉：微盘 +1.83% → 上证50 −0.03%，几乎没有例外</span>
+      <span class="idx">03</span><h2>风格与量能 · 创业板一骑绝尘，红利崩塌式收尾</h2>
+      <span class="note">创业板 +1.29%、红利 −0.55% 且收在日内 0.1%——资金从防守端整体撤出</span>
     </div>
     <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
-
       <div class="card">
-        <div style="font-size:11px;color:var(--txt3);margin-bottom:10px">市值单调下沉（按当日涨跌幅排序）</div>
-        <div style="display:flex;flex-direction:column;gap:6px">
-          <div class="srow top1"><div class="nm">微盘股</div><div class="dbar"><i class="p" style="width:45.75%"></i></div><div class="vl up-t">+1.83%</div></div>
-          <div class="srow"><div class="nm">中证2000</div><div class="dbar"><i class="p" style="width:40.75%"></i></div><div class="vl up-t">+1.63%</div></div>
-          <div class="srow"><div class="nm">中证1000</div><div class="dbar"><i class="p" style="width:29.5%"></i></div><div class="vl up-t">+1.18%</div></div>
-          <div class="srow"><div class="nm">中证500</div><div class="dbar"><i class="p" style="width:26%"></i></div><div class="vl up-t">+1.04%</div></div>
-          <div class="srow"><div class="nm">深证成指</div><div class="dbar"><i class="p" style="width:30%"></i></div><div class="vl up-t">+1.20%</div></div>
-          <div class="srow"><div class="nm">沪深300</div><div class="dbar"><i class="p" style="width:13.25%"></i></div><div class="vl up-t">+0.53%</div></div>
-          <div class="srow"><div class="nm">中证红利</div><div class="dbar"><i class="p" style="width:5%"></i></div><div class="vl up-t">+0.20%</div></div>
-          <div class="srow bot1"><div class="nm">上证50</div><div class="dbar"><i class="n" style="width:0.75%"></i></div><div class="vl dn-t">−0.03%</div></div>
-        </div>
-        <div style="margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.65">
-          这不是「成长 vs 价值」，是纯粹的<b style="color:var(--txt2)">市值下沉</b>。红利内部亦分化：石油石化 −1.74%（中国石油 −5%）被系统性卖出，而银行 +0.33%、煤炭 +0.14%、公用事业 −0.01% 几乎原地不动——<b style="color:var(--txt2)">卖掉石油、留下银行</b>。
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="font-size:11px;color:var(--txt3);margin-bottom:4px">近 6 个交易日 · 沪指涨跌幅 &amp; 两市成交额（万亿）</div>
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:10px">上证指数近 6 个交易日涨跌幅（%）</div>
         <div class="cols">
-          <div class="col"><div class="bar n" style="height:3.3%"></div></div>
-          <div class="col"><div class="bar n" style="height:41.3%"></div></div>
-          <div class="col"><div class="bar n" style="height:16.7%"></div></div>
-          <div class="col"><div class="bar p" style="height:36.0%"></div></div>
-          <div class="col"><div class="bar n" style="height:4.0%"></div></div>
-          <div class="col"><div class="bar p" style="height:16.3%"></div></div>
+          <div class="col"><div class="bar n" style="height:3%"></div></div>
+          <div class="col"><div class="bar p" style="height:10.5%"></div></div>
+          <div class="col"><div class="bar n" style="height:14%"></div></div>
+          <div class="col"><div class="bar p" style="height:2.2%"></div></div>
+          <div class="col"><div class="bar n" style="height:3%"></div></div>
+          <div class="col"><div class="bar n" style="height:3.25%"></div></div>
         </div>
         <div class="col-labels">
-          <div><div class="dt">12-03</div><div class="pc dn-t">−0.10%</div></div>
-          <div><div class="dt">12-04</div><div class="pc dn-t">−1.24%</div></div>
-          <div><div class="dt">12-07</div><div class="pc dn-t">−0.50%</div></div>
-          <div><div class="dt">12-08</div><div class="pc up-t">+1.08%</div></div>
-          <div><div class="dt">12-09</div><div class="pc dn-t">−0.12%</div></div>
-          <div><div class="dt" style="color:var(--txt);font-weight:700">12-10</div><div class="pc up-t">+0.49%</div></div>
-        </div>
-
-        <div style="margin-top:14px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);gap:5px;text-align:center">
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">1.63</div></div>
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">2.02</div></div>
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">1.57</div></div>
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">1.56</div></div>
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">1.42</div></div>
-          <div><div style="font-size:9.5px;color:var(--txt3)">成交</div><div style="font-size:11.5px;font-weight:700;color:var(--up2);font-variant-numeric:tabular-nums">1.67</div></div>
+          <div><div class="dt">12-09</div><div class="pc dn-t">−0.12</div></div>
+          <div><div class="dt">12-10</div><div class="pc up-t">+0.49</div></div>
+          <div><div class="dt">12-11</div><div class="pc dn-t">−0.65</div></div>
+          <div><div class="dt">12-14</div><div class="pc up-t">+0.10</div></div>
+          <div><div class="dt">12-15</div><div class="pc dn-t">−0.14</div></div>
+          <div><div class="dt">12-16</div><div class="pc dn-t">−0.15</div></div>
         </div>
         <div style="margin-top:10px;font-size:10.5px;color:var(--txt3);line-height:1.65">
-          三日节奏：缩量普涨（12-08）→ 缩量普跌（12-09）→ <b style="color:var(--txt2)">放量冲高回落（12-10）</b>。是典型的「消息驱动型脉冲」，不是趋势推进。
+          节奏：沪指连续 3 日小幅阴跌（−0.65、−0.14、−0.15），日内最低 3,606.47、收 3,622.14。<br>
+          量能：两市 <b>1.40 万亿</b>，较前一日 +502 亿（+3.7%）；但成交量口径较 20 日均量 <b style="color:var(--dn2)">−17.3%</b>（沪 −16.6% / 深 −18.2%）——<b style="color:var(--txt2)">金额回升靠高价股成交，股数仍是深度地量</b>。
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:8px">风格梯度（12-16 涨跌幅，由强到弱）</div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">创业板指</div><div class="bar-in"><i style="width:100%"></i></div><div class="vl up-t">+1.29%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">北证50</div><div class="bar-in"><i style="width:29%"></i></div><div class="vl up-t">+0.38%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">深证成指</div><div class="bar-in"><i style="width:25%"></i></div><div class="vl up-t">+0.32%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">沪深300</div><div class="bar-in"><i style="width:8%"></i></div><div class="vl up-t">+0.10%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">中证500</div><div class="bar-in"><i style="width:6%"></i></div><div class="vl up-t">+0.08%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">上证50</div><div class="bar-in"><i style="width:1%;background:var(--dn)"></i></div><div class="vl dn-t">−0.01%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">科创50</div><div class="bar-in"><i style="width:1%;background:var(--dn)"></i></div><div class="vl dn-t">−0.00%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">中证1000</div><div class="bar-in"><i style="width:4%;background:var(--dn)"></i></div><div class="vl dn-t">−0.05%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">上证指数</div><div class="bar-in"><i style="width:12%;background:var(--dn)"></i></div><div class="vl dn-t">−0.15%</div></div>
+          <div class="flow-row" style="grid-template-columns:88px 1fr 58px;padding:2.5px 0"><div class="nm">中证红利</div><div class="bar-in"><i style="width:43%;background:var(--dn)"></i></div><div class="vl dn-t">−0.55%</div></div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.6">
+          三日风格：12-14 红利 +1.43% → 12-15 科创50 +0.80% → 12-16 创业板 +1.29%、红利 −0.55%。<br>
+          <b style="color:var(--txt2)">红利连续两日走弱且今日收在日内最低，12-15 提示的「防守端裂缝」已扩大</b>。
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 4 申万行业 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">04</span><h2>申万一级行业 · 31 个全榜单</h2>
-      <span class="note">29 涨 2 跌；仅石油石化、公用事业下跌</span>
+      <span class="idx">04</span><h2>行业与题材 · 通信设备一枝独秀，消费全线杀跌</h2>
+      <span class="note">申万二级 124 个：28 涨 96 跌；涨超 2% 有 4 个，跌超 2% 有 12 个</span>
     </div>
     <div class="card">
-      <div class="sec2col">
+      <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
         <div>
-          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:6px">排名 1 – 16</div>
-          <div class="srow top1"><div class="nm">美容护理</div><div class="dbar"><i class="p" style="width:48.9%"></i></div><div class="vl up-t">+3.91%</div></div>
-          <div class="srow"><div class="nm">社会服务</div><div class="dbar"><i class="p" style="width:44.6%"></i></div><div class="vl up-t">+3.57%</div></div>
-          <div class="srow"><div class="nm">商贸零售</div><div class="dbar"><i class="p" style="width:37.5%"></i></div><div class="vl up-t">+3.00%</div></div>
-          <div class="srow"><div class="nm">建筑材料</div><div class="dbar"><i class="p" style="width:28.1%"></i></div><div class="vl up-t">+2.25%</div></div>
-          <div class="srow"><div class="nm">房地产</div><div class="dbar"><i class="p" style="width:25.3%"></i></div><div class="vl up-t">+2.02%</div></div>
-          <div class="srow"><div class="nm">农林牧渔</div><div class="dbar"><i class="p" style="width:25.1%"></i></div><div class="vl up-t">+2.01%</div></div>
-          <div class="srow"><div class="nm">轻工制造</div><div class="dbar"><i class="p" style="width:23.5%"></i></div><div class="vl up-t">+1.88%</div></div>
-          <div class="srow"><div class="nm">传媒</div><div class="dbar"><i class="p" style="width:21.1%"></i></div><div class="vl up-t">+1.69%</div></div>
-          <div class="srow"><div class="nm">食品饮料</div><div class="dbar"><i class="p" style="width:20.4%"></i></div><div class="vl up-t">+1.63%</div></div>
-          <div class="srow"><div class="nm">纺织服饰</div><div class="dbar"><i class="p" style="width:20.3%"></i></div><div class="vl up-t">+1.62%</div></div>
-          <div class="srow"><div class="nm">通信</div><div class="dbar"><i class="p" style="width:18%"></i></div><div class="vl up-t">+1.44%</div></div>
-          <div class="srow"><div class="nm">有色金属</div><div class="dbar"><i class="p" style="width:15.6%"></i></div><div class="vl up-t">+1.25%</div></div>
-          <div class="srow"><div class="nm">电子</div><div class="dbar"><i class="p" style="width:15.1%"></i></div><div class="vl up-t">+1.21%</div></div>
-          <div class="srow"><div class="nm">电力设备</div><div class="dbar"><i class="p" style="width:14.6%"></i></div><div class="vl up-t">+1.17%</div></div>
-          <div class="srow"><div class="nm">医药生物</div><div class="dbar"><i class="p" style="width:13.6%"></i></div><div class="vl up-t">+1.09%</div></div>
-          <div class="srow"><div class="nm">机械设备</div><div class="dbar"><i class="p" style="width:13.1%"></i></div><div class="vl up-t">+1.05%</div></div>
+          <div style="font-size:10.5px;color:var(--up2);margin-bottom:5px">▲ 领涨（算力硬件 + 制造）</div>
+          <div class="srow top1"><div class="nm">通信设备</div><div class="bar-in"><i style="width:100%"></i></div><div class="vl up-t">+3.44%</div></div>
+          <div class="srow"><div class="nm">电机Ⅱ</div><div class="bar-in"><i style="width:72%"></i></div><div class="vl up-t">+2.46%</div></div>
+          <div class="srow"><div class="nm">自动化设备</div><div class="bar-in"><i style="width:63%"></i></div><div class="vl up-t">+2.18%</div></div>
+          <div class="srow"><div class="nm">家电零部件Ⅱ</div><div class="bar-in"><i style="width:60%"></i></div><div class="vl up-t">+2.05%</div></div>
+          <div class="srow"><div class="nm">能源金属</div><div class="bar-in"><i style="width:50%"></i></div><div class="vl up-t">+1.72%</div></div>
+          <div class="srow"><div class="nm">医疗服务</div><div class="bar-in"><i style="width:47%"></i></div><div class="vl up-t">+1.60%</div></div>
+          <div class="srow"><div class="nm">消费电子</div><div class="bar-in"><i style="width:46%"></i></div><div class="vl up-t">+1.59%</div></div>
+          <div class="srow"><div class="nm">煤炭开采</div><div class="bar-in"><i style="width:41%"></i></div><div class="vl up-t">+1.40%</div></div>
+          <div class="srow"><div class="nm">元件</div><div class="bar-in"><i style="width:39%"></i></div><div class="vl up-t">+1.35%</div></div>
+          <div class="srow"><div class="nm">其他电子Ⅱ</div><div class="bar-in"><i style="width:30%"></i></div><div class="vl up-t">+1.02%</div></div>
         </div>
         <div>
-          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:6px">排名 17 – 31</div>
-          <div class="srow"><div class="nm">环保</div><div class="dbar"><i class="p" style="width:12.9%"></i></div><div class="vl up-t">+1.03%</div></div>
-          <div class="srow"><div class="nm">综合</div><div class="dbar"><i class="p" style="width:12.3%"></i></div><div class="vl up-t">+0.98%</div></div>
-          <div class="srow"><div class="nm">基础化工</div><div class="dbar"><i class="p" style="width:11%"></i></div><div class="vl up-t">+0.88%</div></div>
-          <div class="srow"><div class="nm">建筑装饰</div><div class="dbar"><i class="p" style="width:9.8%"></i></div><div class="vl up-t">+0.78%</div></div>
-          <div class="srow"><div class="nm">汽车</div><div class="dbar"><i class="p" style="width:9.3%"></i></div><div class="vl up-t">+0.74%</div></div>
-          <div class="srow"><div class="nm">计算机</div><div class="dbar"><i class="p" style="width:8.3%"></i></div><div class="vl up-t">+0.66%</div></div>
-          <div class="srow"><div class="nm">钢铁</div><div class="dbar"><i class="p" style="width:8%"></i></div><div class="vl up-t">+0.64%</div></div>
-          <div class="srow"><div class="nm">家用电器</div><div class="dbar"><i class="p" style="width:7.4%"></i></div><div class="vl up-t">+0.59%</div></div>
-          <div class="srow"><div class="nm">交通运输</div><div class="dbar"><i class="p" style="width:6.5%"></i></div><div class="vl up-t">+0.52%</div></div>
-          <div class="srow"><div class="nm">非银金融</div><div class="dbar"><i class="p" style="width:5.5%"></i></div><div class="vl up-t">+0.44%</div></div>
-          <div class="srow"><div class="nm">银行</div><div class="dbar"><i class="p" style="width:4.1%"></i></div><div class="vl up-t">+0.33%</div></div>
-          <div class="srow"><div class="nm">国防军工</div><div class="dbar"><i class="p" style="width:1.9%"></i></div><div class="vl up-t">+0.15%</div></div>
-          <div class="srow"><div class="nm">煤炭</div><div class="dbar"><i class="p" style="width:1.8%"></i></div><div class="vl up-t">+0.14%</div></div>
-          <div class="srow"><div class="nm">公用事业</div><div class="dbar"><i class="n" style="width:0.1%"></i></div><div class="vl dn-t">−0.01%</div></div>
-          <div class="srow bot1"><div class="nm">石油石化</div><div class="dbar"><i class="n" style="width:21.8%"></i></div><div class="vl dn-t">−1.74%</div></div>
+          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">◆ 权重与防守（分化）</div>
+          <div class="srow"><div class="nm">国有大型银行Ⅱ</div><div class="bar-in"><i style="width:17%"></i></div><div class="vl up-t">+0.58%</div></div>
+          <div class="srow"><div class="nm">半导体</div><div class="bar-in"><i style="width:4%"></i></div><div class="vl up-t">+0.13%</div></div>
+          <div class="srow"><div class="nm">保险Ⅱ</div><div class="bar-in"><i style="width:0.3%"></i></div><div class="vl up-t">+0.01%</div></div>
+          <div class="srow"><div class="nm">通信服务</div><div class="bar-in"><i style="width:11%;background:var(--dn)"></i></div><div class="vl dn-t">−0.39%</div></div>
+          <div class="srow"><div class="nm">股份制银行Ⅱ</div><div class="bar-in"><i style="width:12%;background:var(--dn)"></i></div><div class="vl dn-t">−0.41%</div></div>
+          <div class="srow"><div class="nm">电力</div><div class="bar-in"><i style="width:23%;background:var(--dn)"></i></div><div class="vl dn-t">−0.78%</div></div>
+          <div class="srow"><div class="nm">白酒Ⅱ</div><div class="bar-in"><i style="width:31%;background:var(--dn)"></i></div><div class="vl dn-t">−1.08%</div></div>
+          <div class="srow"><div class="nm">非白酒</div><div class="bar-in"><i style="width:53%;background:var(--dn)"></i></div><div class="vl dn-t">−1.81%</div></div>
+          <div class="srow"><div class="nm">食品加工</div><div class="bar-in"><i style="width:62%;background:var(--dn)"></i></div><div class="vl dn-t">−2.13%</div></div>
+          <div class="srow"><div class="nm">一般零售</div><div class="bar-in"><i style="width:77%;background:var(--dn)"></i></div><div class="vl dn-t">−2.64%</div></div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--dn2);margin-bottom:5px">▼ 领跌（消费与服务）</div>
+          <div class="srow bot1"><div class="nm">渔业</div><div class="bar-in"><i style="width:100%;background:var(--dn)"></i></div><div class="vl dn-t">−5.20%</div></div>
+          <div class="srow"><div class="nm">旅游及景区</div><div class="bar-in"><i style="width:83%;background:var(--dn)"></i></div><div class="vl dn-t">−4.33%</div></div>
+          <div class="srow"><div class="nm">酒店餐饮</div><div class="bar-in"><i style="width:79%;background:var(--dn)"></i></div><div class="vl dn-t">−4.10%</div></div>
+          <div class="srow"><div class="nm">个护用品</div><div class="bar-in"><i style="width:67%;background:var(--dn)"></i></div><div class="vl dn-t">−3.46%</div></div>
+          <div class="srow"><div class="nm">休闲食品</div><div class="bar-in"><i style="width:56%;background:var(--dn)"></i></div><div class="vl dn-t">−2.93%</div></div>
+          <div class="srow"><div class="nm">化妆品</div><div class="bar-in"><i style="width:52%;background:var(--dn)"></i></div><div class="vl dn-t">−2.72%</div></div>
+          <div class="srow"><div class="nm">一般零售</div><div class="bar-in"><i style="width:51%;background:var(--dn)"></i></div><div class="vl dn-t">−2.64%</div></div>
+          <div class="srow"><div class="nm">饲料</div><div class="bar-in"><i style="width:45%;background:var(--dn)"></i></div><div class="vl dn-t">−2.32%</div></div>
+          <div class="srow"><div class="nm">饮料乳品</div><div class="bar-in"><i style="width:43%;background:var(--dn)"></i></div><div class="vl dn-t">−2.25%</div></div>
+          <div class="srow"><div class="nm">食品加工</div><div class="bar-in"><i style="width:41%;background:var(--dn)"></i></div><div class="vl dn-t">−2.13%</div></div>
         </div>
       </div>
+      <div style="margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.6">
+        口径说明：本节为腾讯财经「申万二级」行业分类（124 个）；未取得申万一级 31 行业数据，故不使用旧版「29 涨 2 跌」表述。
+        当日题材涨停数（同花顺）：机器人概念 13、新能源汽车 11、专精特新 9、储能 9、5G 8、芯片概念 8、华为概念 8、人工智能 8。
+        <b style="color:var(--txt2)">旅游 −4.33%、酒店餐饮 −4.10%、渔业 −5.20% 连续两日领跌</b>，12-11 的「消费出行接棒」已完全回吐。
+      </div>
+    </div>
+  </section>
 
-      <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
-        <div>
-          <div style="font-size:10.5px;color:var(--up2);margin-bottom:5px">▲ 领涨三线</div>
-          <div style="font-size:11px;color:var(--txt2);line-height:1.7">
-            <b style="color:#fff">大消费</b>：美容护理 +3.91／社会服务 +3.57／商贸零售 +3.00／食品饮料 +1.63 —— <b style="color:var(--txt2)">普涨型</b>
-          </div>
+  <section>
+    <div class="sec-head">
+      <span class="idx">05</span><h2>资金与筹码 · 单极吸筹，两条线抽干全场</h2>
+      <span class="note">中际旭创 206 亿、新易盛 180 亿，两者合计超过全市场成交额的 2.7%</span>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1.15fr;align-items:start">
+      <div class="card">
+        <div class="mini-grid" style="grid-template-columns:1fr 1fr">
+          <div class="mini"><div class="l">两市成交额</div><div class="v">14,017.39 亿</div><div class="s">沪 6,620.28 + 深 7,397.11</div></div>
+          <div class="mini"><div class="l">较前一日</div><div class="v up-t">+501.93 亿</div><div class="s">+3.7%，结束两日缩量</div></div>
+          <div class="mini"><div class="l">较 20 日均量</div><div class="v dn-t">−17.3%</div><div class="s">成交量口径（沪 −16.6% / 深 −18.2%）</div></div>
+          <div class="mini"><div class="l">光模块双雄合计</div><div class="v up-t">386.73 亿</div><div class="s">占全市场 2.8%，均创近期成交新高</div></div>
+          <div class="mini" style="grid-column:span 2"><div class="l">主力资金净流入（收盘口径）</div><div class="v" style="color:var(--txt3);font-size:13px">未获取</div><div class="s">数据源当日不可用，不以盘中快照冒充收盘口径</div></div>
         </div>
-        <div>
-          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">◆ 科技分化</div>
-          <div style="font-size:11px;color:var(--txt2);line-height:1.7">
-            <b style="color:#fff">电子 +1.21%／通信 +1.44%</b>：涨停 14 只、多只 20CM，但板块指数只涨 1.2%，午后全线回落 —— <b style="color:var(--txt2)">分化型</b>
-          </div>
+        <div style="margin-top:10px;font-size:10.5px;color:var(--txt3);line-height:1.65">
+          <b style="color:var(--txt2)">筹码判断：</b>成交额 +3.7% 全部来自光模块（中际旭创 206 亿、新易盛 180 亿、天孚 107 亿、源杰 83 亿），四条线合计约 577 亿，占全市场 4.1%。
+          而 3,943 家下跌、中位数 −0.84%——<b style="color:var(--txt2)">典型的「单极虹吸」：一个板块抽走流动性，其余板块失血</b>（推断）。
+          常山北明跌停 −10.02%、西安饮食跌停 −10.03%，前期热门股继续被清算。
         </div>
-        <div>
-          <div style="font-size:10.5px;color:var(--dn2);margin-bottom:5px">▼ 唯二下跌</div>
-          <div style="font-size:11px;color:var(--txt2);line-height:1.7">
-            <b style="color:#fff">石油石化 −1.74%</b>（中国石油 −5%）主动杀跌；<b style="color:#fff">公用事业 −0.01%</b> 被动失血（无利空）
+      </div>
+      <div class="card">
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px">
+          <div>
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:7px">成交额 TOP10（亿元）</div>
+            <div style="display:flex;flex-direction:column;gap:3.5px;font-size:11.5px">
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">中际旭创</span><span>206.26 <span class="up-t">+6.41%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">新易盛</span><span>180.47 <span class="up-t">+5.37%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">寒武纪</span><span>109.18 <span class="dn-t">−3.70%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">天孚通信</span><span>107.10 <span class="up-t">+6.29%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">东山精密</span><span>90.47 <span class="up-t">+4.06%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">源杰科技</span><span>83.06 <span class="up-t">+11.96%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">北方华创</span><span>71.40 <span class="dn-t">−0.39%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">华胜天成</span><span>66.34 <span class="up-t">+0.55%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">常山北明</span><span>64.92 <span class="dn-t">−10.02%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">宁德时代</span><span>61.53 <span class="up-t">+0.42%</span></span></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:7px">第 11–20 位（亿元）</div>
+            <div style="display:flex;flex-direction:column;gap:3.5px;font-size:11.5px">
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">光迅科技</span><span>58.91 <span class="dn-t">−1.03%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">长鑫科技</span><span>52.14 <span class="up-t">+0.40%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">兆易创新</span><span>50.94 <span class="up-t">+0.75%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">拓维信息</span><span>50.66 <span class="up-t">+3.31%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">中微公司</span><span>49.33 <span class="up-t">+0.21%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">五洲新春</span><span>49.01 <span class="up-t">+4.90%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">立讯精密</span><span>48.36 <span class="up-t">+3.54%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">澜起科技</span><span>47.42 <span class="up-t">+4.38%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">东方海洋</span><span>47.33 <span class="up-t">+4.49%</span></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">海光信息</span><span>45.99 <span class="dn-t">−1.49%</span></span></div>
+            </div>
+            <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10px;color:var(--txt3);line-height:1.5">
+              前 20 中 14 涨 6 跌，但上涨几乎全部集中在算力硬件链。
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 5 资金与筹码 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">05</span><h2>资金与筹码 · 钱去了哪里</h2>
-      <span class="note">单日净流入 619.9 亿很漂亮，但近 5 日仍净流出 238.79 亿——是「回补」不是「转向」</span>
-    </div>
-    <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
-
-      <div class="card">
-        <div style="font-size:11px;color:var(--txt3);margin-bottom:9px">申万一级主力净流入（亿元）· 仅获 6 个行业</div>
-        <div style="display:flex;flex-direction:column;gap:5px">
-          <div class="flow-row"><div class="nm">电子</div><div class="dbar"><i class="p" style="width:48.7%"></i></div><div class="vl up-t">+107.16</div></div>
-          <div class="flow-row"><div class="nm">通信</div><div class="dbar"><i class="p" style="width:13.5%"></i></div><div class="vl up-t">+29.74</div></div>
-          <div class="flow-row"><div class="nm">食品饮料</div><div class="dbar"><i class="p" style="width:7.9%"></i></div><div class="vl up-t">+17.35</div></div>
-          <div class="flow-row"><div class="nm">银行</div><div class="dbar"><i class="n" style="width:0.8%"></i></div><div class="vl dn-t">−1.79</div></div>
-          <div class="flow-row"><div class="nm">石油石化</div><div class="dbar"><i class="n" style="width:0.8%"></i></div><div class="vl dn-t">−1.85</div></div>
-          <div class="flow-row"><div class="nm">计算机</div><div class="dbar"><i class="n" style="width:9.6%"></i></div><div class="vl dn-t">−21.03</div></div>
-        </div>
-
-        <div class="mini-grid" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);grid-template-columns:1fr 1fr">
-          <div class="mini" style="grid-column:span 2"><div class="l">全市场主力净流入</div><div class="v up-t">+619.9 亿</div><div class="s">昨日 −880.9 亿，单日反转约 1,501 亿（第三方盘中口径）</div></div>
-          <div class="mini"><div class="l">上证指数主力</div><div class="v up-t" style="font-size:13.5px">+107.08 亿</div><div class="s">超大单 +88.12 / 大单 +18.94</div></div>
-          <div class="mini"><div class="l">近 5 日主力</div><div class="v dn-t" style="font-size:13.5px">−238.79 亿</div><div class="s">近 20 日占流通股比 −0.16%</div></div>
-        </div>
-
-        <div style="margin-top:10px;padding:9px 11px;background:rgba(245,166,35,.06);border-left:2px solid var(--amber);border-radius:5px;font-size:10.5px;color:var(--txt2);line-height:1.65">
-          <b style="color:#f6bd63">量能性质判定：换手放大，非增量入场。</b>①午后量能逐级萎缩，午间预测 1.73 万亿、实际 1.67 万亿，差 600 亿；②两融 12-09 仅 +19.05 亿（前值 +73.43 亿），杠杆加仓斜率衰减；③近 5 日主力仍净流出。
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-          <div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:7px">个股主力净流入 TOP10（亿元）</div>
-            <div style="display:flex;flex-direction:column;gap:3.5px;font-size:11.5px">
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">四川长虹</span><span class="up-t" style="font-weight:600">+18.02</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">北方华创</span><span class="up-t" style="font-weight:600">+10.49</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">荣联科技</span><span class="up-t" style="font-weight:600">+8.36</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">天娱数科</span><span class="up-t" style="font-weight:600">+8.23</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">新易盛</span><span class="up-t" style="font-weight:600">+8.18</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">长鑫科技</span><span class="up-t" style="font-weight:600">+8.13</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">冰山冷热</span><span class="up-t" style="font-weight:600">+7.10</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">中微公司</span><span class="up-t" style="font-weight:600">+6.86</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">宁德时代</span><span class="up-t" style="font-weight:600">+6.37</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">北纬科技</span><span class="up-t" style="font-weight:600">+6.22</span></div>
-            </div>
-            <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.5">
-              净流出：常山北明 −11 亿+、拓维信息 −8 亿+、华胜天成 −4 亿+
-            </div>
-          </div>
-
-          <div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:7px">成交额 TOP5（亿元）· 前 20 名单未获取</div>
-            <div style="display:flex;flex-direction:column;gap:3.5px;font-size:11.5px">
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">中际旭创</span><span>161.73 <span class="up-t">+2.23%</span></span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">新易盛</span><span>140.84</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">长鑫科技</span><span>138.10</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">寒武纪</span><span>112.54</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#dbe6f2">常山北明</span><span>107.63</span></div>
-            </div>
-
-            <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)">
-              <div style="font-size:11px;color:var(--txt3);margin-bottom:7px">两融（12-09 T+1）</div>
-              <div style="font-size:11.5px;line-height:1.85">
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">融资余额</span><span style="font-weight:700">21,898.65 亿</span></div>
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">当日变动</span><span class="up-t" style="font-weight:700">+19.05 亿</span></div>
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">沪 / 深</span><span>+6.88 / +12.17</span></div>
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">占流通市值比</span><span>2.44%（12-08）</span></div>
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">平均维保</span><span>254.92%（12-08）</span></div>
-                <div style="display:flex;justify-content:space-between"><span style="color:var(--txt2)">沪深港通成交额</span><span class="sm">未获取（口径存疑）</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.6">
-          <b style="color:var(--txt2)">筹码松动信号：</b>所有 4 板以上高标全灭——电科网安（10日6板）断板 +3.95%、换手 20.88%；长虹美菱 −5.69%；神州信息 −4%+；新坐标 −2.35%。跌停 6 家全为 ST／个体风险，无板块效应。
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 6 外围联动 ============ -->
-  <section>
-    <div class="sec-head">
-      <span class="idx">06</span><h2>外围与联动 · 亚太共振，但商品背离</h2>
-      <span class="note">股债汇同向宽松交易，金铜油盘中同步跳水——「股票交易宽松、商品交易衰退」的分裂</span>
+      <span class="idx">06</span><h2>外围与联动 · 外围全跌，A 股算力独立</h2>
+      <span class="note">纳指 −0.87%、费半 −0.59%、恒科 −1.40%，A 股光模块却大涨——内部逻辑主导</span>
     </div>
     <div class="card">
-      <div class="outer-grid">
-        <div class="ocard"><div class="t">道琼斯（12-09）</div><div class="m">50,735.17</div><div class="d dn-t">−0.01%</div></div>
-        <div class="ocard"><div class="t">标普500（12-09）</div><div class="m">7,258.07</div><div class="d up-t">+0.01%</div></div>
-        <div class="ocard"><div class="t">纳斯达克（12-09）</div><div class="m">24,063.38</div><div class="d up-t">+0.16% · 盘中一度跌超1%后V形</div></div>
-        <div class="ocard"><div class="t">费城半导体（12-09）</div><div class="m up-t">+3% 以上</div><div class="d">美光 +11% · ARM +5% · 英伟达 +2%</div></div>
-
-        <div class="ocard"><div class="t">恒生指数（12-10）</div><div class="m">22,518.77</div><div class="d up-t">+0.34%</div></div>
-        <div class="ocard"><div class="t">恒生科技（12-10）</div><div class="m">3,569.22</div><div class="d up-t">+1.31%</div></div>
-        <div class="ocard"><div class="t">日经225（12-10）</div><div class="m">59,814.04</div><div class="d up-t">+0.77%</div></div>
-        <div class="ocard"><div class="t">韩国KOSPI（12-10）</div><div class="m">≈ 5,351</div><div class="d up-t">+1.71%</div></div>
-
-        <div class="ocard"><div class="t">10Y 美债（12-09）</div><div class="m dn-t">4.953%</div><div class="d">−6.64bp · 失守 5% 关口</div></div>
-        <div class="ocard"><div class="t">美元指数</div><div class="m">104.67</div><div class="d">12-09 −0.16% → 今日 +0.08%</div></div>
-        <div class="ocard"><div class="t">人民币中间价</div><div class="m">6.7053</div><div class="d up-t">升值 28bp · 升幅创 10-16 以来最大</div></div>
-        <div class="ocard"><div class="t">离岸人民币</div><div class="m">6.6743</div><div class="d">+9bp</div></div>
-
-        <div class="ocard"><div class="t">COMEX 黄金（12-09）</div><div class="m">3,858.80</div><div class="d up-t">+1.62% → <span class="dn-t">今日日内 −1.71%</span></div></div>
-        <div class="ocard"><div class="t">WTI 原油（12-09）</div><div class="m">82.35</div><div class="d up-t">+0.07% → <span class="dn-t">今日破 82</span></div></div>
-        <div class="ocard"><div class="t">布伦特（12-09）</div><div class="m">90.11</div><div class="d dn-t">−0.71% → 今日破 90</div></div>
-        <div class="ocard"><div class="t">LME 铜（12-09）</div><div class="m">12,329</div><div class="d up-t">+1.34% → <span class="dn-t">今日 12,161 / −1.58%</span></div></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:22px">
+        <div>
+          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:6px">12-15 纽约收盘（驱动 12-16 A 股）</div>
+          <div class="outer-grid" style="grid-template-columns:1fr 1fr">
+            <div class="ocard"><div class="t">纳斯达克</div><div class="m">23,106.43</div><div class="d dn-t">−0.87%</div></div>
+            <div class="ocard"><div class="t">费半 ETF（SOXX）</div><div class="m">128.40</div><div class="d dn-t">−0.59%</div></div>
+            <div class="ocard" style="grid-column:span 2"><div class="t">A 股通信设备</div><div class="m">+3.44%</div><div class="d up-t">中际旭创 +6.41%、源杰 +11.96% · 逆势</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--txt3);margin-bottom:6px">12-16 港股盘中（15:11）/ 商品（15:11）</div>
+          <div class="outer-grid" style="grid-template-columns:1fr 1fr">
+            <div class="ocard"><div class="t">恒生指数</div><div class="m">21,942.46</div><div class="d dn-t">−0.83% · 盘中</div></div>
+            <div class="ocard"><div class="t">恒生科技</div><div class="m">3,546.21</div><div class="d dn-t">−1.40% · 盘中</div></div>
+            <div class="ocard"><div class="t">COMEX 黄金</div><div class="m">3,698.24</div><div class="d dn-t">−1.07%</div></div>
+            <div class="ocard"><div class="t">WTI 原油</div><div class="m">76.09</div><div class="d up-t">+0.53%</div></div>
+            <div class="ocard"><div class="t">LME 铜</div><div class="m">11,716.02</div><div class="d up-t">+0.99%</div></div>
+            <div class="ocard"><div class="t">日经 / KOSPI / 美元 / 美债</div><div class="m" style="font-size:12px;color:var(--txt3)">未获取</div><div class="d">数据源不可用</div></div>
+          </div>
+        </div>
       </div>
-
-      <div style="margin-top:12px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:11px;color:var(--txt2);line-height:1.7">
-        <div><b style="color:#fff">FOMC 决议（12-10 03:00）</b><br>加息 25bp 至 4.00%–4.25%，<b style="color:var(--up2)">12:0 全票</b>；2027 年底利率中值 4.1%→<b style="color:var(--up2)">4.6%</b>（隐含再加 50bp）；9 人预计+2 次、8 人+3 次、1 人降息。</div>
-        <div><b style="color:#fff">钝化机制</b><br>沃什发布会称「通胀虽高但未恶化、金融条件已有所收紧、未落后于曲线」，把鹰派点阵图翻译成「不会提速」。市场定价的是<b style="color:var(--txt2)">路径已被充分预期</b>，而非点位更高。</div>
-        <div><b style="color:#fff">待验证</b><br>美国 10 月 CPI 今晚 <b>21:30</b> 补发（预期同比 3.8% / 核心 2.9%）；日本央行拟 12-17/18 加息至 1.5%。</div>
+      <div style="margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.7">
+        <b style="color:var(--txt2)">三重背离：</b>
+        ① 费半 −0.59%、纳指 −0.87%，A 股通信设备 +3.44%——<b style="color:var(--up2)">光模块与海外算力股脱钩</b>，属国内订单与资金驱动（推断）。
+        ② 港股恒科 −1.40%，A 股创业板 +1.29%——两地成长股方向完全相反。
+        ③ 黄金 −1.07%、铜 +0.99%、原油 +0.53%——商品内部背离，但资源股仅煤炭 +1.40% 有明显反应。
+        <b>结论：12-16 的行情不是「全球风险偏好驱动」，而是「A 股存量资金对单一下游（光模块/CPO）的集中押注」</b>（推断）。
       </div>
     </div>
   </section>
 
-  <!-- ============ 7 五层拆解 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">07</span><h2>五层拆解 · 一句话结论</h2>
-      <span class="note">完整推导见同名 .md 复盘报告</span>
+      <span class="idx">07</span><h2>五层拆解</h2>
+      <span class="note">形态｜结构｜资金｜情绪｜归因</span>
     </div>
     <div class="layers">
       <div class="layer">
         <div class="lt">第 1 层 · 形态与节奏</div>
-        <div class="lh">倒 V 型：高开 → 回落 → 拉升 → 午后单边收窄</div>
+        <div class="lh">指数窄幅阴跌，内部剧烈分化</div>
         <ul>
-          <li>09:30 高开，沪指 <b>开盘即近全天最高</b>（3646.83）</li>
-          <li>09:34 即分化：沪指 +0.09%、科创50 收窄至 +0.18%</li>
-          <li>上午二次拉升，科创50 冲 <b>1,475.04（+6.8%）</b></li>
-          <li><b>转折点 13:00–14:30</b>：无新增量，逐级回落</li>
-          <li>尾盘无抢筹亦无砸盘，横盘收窄</li>
+          <li>沪指 3,606.47–3,638.81，收 3,622.14（−0.15%）</li>
+          <li>创业板 +1.29%、振幅 3.79%（先跌后涨）</li>
+          <li>红利收在日内 <b>0.1%</b>（几乎最低）</li>
+          <li>科创50 振幅 3.75% 但收平</li>
+          <li>形态：<b>指数横盘、结构撕裂</b></li>
         </ul>
       </div>
       <div class="layer">
         <div class="lt">第 2 层 · 结构</div>
-        <div class="lh">小微盘全面占优，大盘价值被抽血</div>
+        <div class="lh">28 行业涨、96 跌，仅算力链与制造强</div>
         <ul>
-          <li>微盘 +1.83% → 上证50 −0.03%，<b>单调下沉</b></li>
-          <li>两条主线：消费（内需·普涨型）+ 设备存储（映射·分化型）</li>
-          <li>量子科技：<b>换人不换戏</b>（新龙头接力、老高标全灭）</li>
-          <li>红利内部：<b>卖掉石油、留下银行</b></li>
+          <li>通信设备 +3.44%、元件 +1.35%、消费电子 +1.59%</li>
+          <li>电机 +2.46%、自动化设备 +2.18%</li>
+          <li>渔业 −5.20%、旅游 −4.33%、酒店餐饮 −4.10%</li>
+          <li>白酒 −1.08%、食品加工 −2.13%、零售 −2.64%</li>
+          <li>半导体仅 +0.13%（不再领涨）</li>
         </ul>
       </div>
       <div class="layer">
         <div class="lt">第 3 层 · 资金与筹码</div>
-        <div class="lh">放量了，但是换手放大而非增量入场</div>
+        <div class="lh">单极虹吸：4 只光模块占 4.1% 成交</div>
         <ul>
-          <li>午后量能不及午间预测，差 <b>600 亿</b></li>
-          <li>两融仅 +19.05 亿，加杠杆斜率衰减</li>
-          <li>承接主力是<b>游资</b>（西安饮食 PB 39 倍 vs 行业 1.7）</li>
-          <li>机构只在<b>半导体设备</b>留痕（北方华创/中微/拓荆）</li>
-          <li>ETF 拥挤交易：科创半导体 ETF 成交 265 亿天量</li>
+          <li>成交 1.40 万亿（+3.7%），股数仍 −17.3%</li>
+          <li>中际旭创 206 亿、新易盛 180 亿</li>
+          <li>天孚 107 亿、源杰 83 亿（+11.96%）</li>
+          <li>常山北明跌停、西安饮食跌停</li>
+          <li>两融与主力净流入<b>未获取</b></li>
         </ul>
       </div>
       <div class="layer">
         <div class="lt">第 4 层 · 情绪周期</div>
-        <div class="lh">修复中段 —— 能横向扩散，不能纵向升级</div>
+        <div class="lh">剔除光模块，短线已近冰点</div>
         <ul>
-          <li>涨停 55→60、跌停 11→6、封板率 57%→72%</li>
-          <li>昨日涨停今日 <b>+2.91%</b>、获利率 62%</li>
-          <li>但 5→6 与 4→5 晋级率 <b>双 0%</b>，高度锁死 5 板</li>
-          <li>炸板率 27.85%，<b>近健康线（15%）两倍</b></li>
-          <li>明日惯性：<b>延续但斜率放缓</b></li>
+          <li>涨停 32（已连降三日 51→41→32）</li>
+          <li>跌停 26、封板率 56.1%、炸板率 43.9%</li>
+          <li>连板股 5 只、最高 3 板、1→2 仅 11.8%</li>
+          <li>昨涨停股次日中位数 −1.09%、仅 45% 上涨</li>
+          <li>定位：<b>结构性冰点 + 单极热点</b></li>
         </ul>
       </div>
       <div class="layer">
         <div class="lt">第 5 层 · 归因</div>
-        <div class="lh">外部给弹性、内部给方向、量能决定高度</div>
+        <div class="lh">流动性向光模块集中</div>
         <ul>
-          <li>① FOMC 落地 + 鹰派点阵图被钝化 <b>35%</b></li>
-          <li>② 政策底四级台阶 + 消费三重催化 <b>30%</b></li>
-          <li>③ 超跌修复 + 高低切换（存量搬筹码）<b>25%</b></li>
-          <li>④ 半导体景气数据 <b>10%</b></li>
+          <li>① 光模块/CPO 单极吸筹 <b>40%</b></li>
+          <li>② 题材退潮与高位股清算 <b>25%</b></li>
+          <li>③ 红利/消费资金流出 <b>25%</b></li>
+          <li>④ 地量环境放大分化 <b>10%</b></li>
           <li>⑤ 噪音 <b>&lt;5%</b></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- ============ 8 结论 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">08</span><h2>结论 · 三档评价与状态画像</h2>
+      <span class="idx">08</span><h2>结论 · 三档评价与主因排序</h2>
+      <span class="note">一句话定性见页首；本节给出可验证判断与解释力排序</span>
     </div>
     <div class="verdict3">
       <div class="vcard">
         <div class="k">指数表现</div>
-        <div class="t"><span class="grade g-mid">中性偏强</span></div>
-        <div class="why">四指数全红（沪指 +0.49%、创业板 +1.52%），但沪指收在日内 48% 位置、科创50 从 +6.8% 回落至 +0.44%——<b style="color:#dbe6f2">「涨了但没守住」</b>，含金量打折。</div>
+        <div class="t"><span class="grade g-mid">中性</span></div>
+        <div class="why">5 涨 6 跌、沪指 −0.15%，创业板 +1.29% 独强——<b style="color:#dbe6f2">指数看似平静，内部却是极端的单极行情</b>。</div>
       </div>
       <div class="vcard">
         <div class="k">结构质量</div>
-        <div class="t"><span class="grade g-mid">一般</span></div>
-        <div class="why">29/31 行业上涨、83.7% 个股上涨、跌停仅 6 家，宽度是 12-04 以来最好；但最高板锁死 5 板、炸板率 27.85%，<b style="color:#dbe6f2">缺高度、缺接力</b>。</div>
+        <div class="t"><span class="grade g-bad">很差</span></div>
+        <div class="why">28/124 行业上涨、3,943 家下跌、中位数 −0.84%、跌停 26 家、涨停仅 32——<b style="color:#dbe6f2">除光模块外全面失血</b>。</div>
       </div>
       <div class="vcard">
         <div class="k">市场体感</div>
-        <div class="t"><span class="grade g-good">与指数一致（略好）</span></div>
-        <div class="why">涨跌比 5.94:1、昨日涨停股 +2.91%，多数账户今日是红的；但早盘追高者（科创50 从 +6.8% 买进）体感极差——<b style="color:#dbe6f2">体感分化取决于入场时点</b>。</div>
+        <div class="t"><span class="grade g-bad">差于指数</span></div>
+        <div class="why">中位数 −0.84% 远低于沪指 −0.15%；昨涨停股中位数 −1.09%、仅 45% 上涨——<b style="color:#dbe6f2">不持有光模块基本都在亏</b>。</div>
       </div>
     </div>
 
     <div class="portrait">
-      <div class="p"><div class="pl">位置</div><div class="pv">中位偏上 · 3652.71</div></div>
-      <div class="p"><div class="pl">量能</div><div class="pv">放量但午后续竭</div></div>
-      <div class="p"><div class="pl">情绪</div><div class="pv">修复（高度未破）</div></div>
-      <div class="p"><div class="pl">主线</div><div class="pv">半清晰 · 双线扩散</div></div>
+      <div class="p"><div class="pl">位置</div><div class="pv">中位 · 3,622.14</div></div>
+      <div class="p"><div class="pl">量能</div><div class="pv">金额微增、股数仍地量（−17.3%）</div></div>
+      <div class="p"><div class="pl">情绪</div><div class="pv">冰点（涨停32、1→2 仅11.8%）</div></div>
+      <div class="p"><div class="pl">主线</div><div class="pv">单极：光模块/CPO</div></div>
     </div>
 
-    <div class="card" style="margin-top:12px;padding:8px 14px 10px">
+    <div class="card" style="margin-top:12px">
       <table>
         <thead>
-          <tr><th style="width:44px">排序</th><th style="text-align:left;min-width:200px">驱动因素</th><th style="text-align:left">证据</th><th style="width:80px">解释力</th><th style="width:100px">持续性</th></tr>
+          <tr><th>排序</th><th style="text-align:left">驱动因素</th><th style="text-align:left">证据</th><th>解释力</th><th>持续性</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><span class="rank-num">1</span></td>
-            <td style="text-align:left;color:#fff;font-weight:600">FOMC 落地 + 鹰派点阵图被「钝化」</td>
-            <td style="text-align:left;color:var(--txt2)">加息 25bp/12:0；2027 中值 4.1%→4.6%；但 10Y −6.64bp 至 4.953%、美股 V 形、美元回落 → A 股高开</td>
-            <td><span style="color:#f6bd63;font-weight:700">35%</span></td>
-            <td class="sm">1–3 日（已释放）</td>
+            <td style="text-align:left;color:#fff;font-weight:600">光模块 / CPO 单极吸筹</td>
+            <td style="text-align:left;color:var(--txt2)">通信设备 +3.44%；中际旭创 206 亿/+6.41%、新易盛 180 亿/+5.37%、天孚 107 亿/+6.29%、源杰 83 亿/+11.96%；创业板 +1.29%</td>
+            <td><span style="color:#f6bd63;font-weight:700">40%</span></td>
+            <td class="sm">2–5 日（看订单/情绪）</td>
           </tr>
           <tr>
             <td><span class="rank-num">2</span></td>
-            <td style="text-align:left;color:#fff;font-weight:600">政策底四级台阶 + 大消费三重催化</td>
-            <td style="text-align:left;color:var(--txt2)">政治局 12-07 定调 + 上交所 12-09「抓紧出台增量政策」；旅游强国规划 7.7 万亿 + 跨年搜索 +284% + 茅台批价企稳</td>
-            <td><span style="color:#f6bd63;font-weight:700">30%</span></td>
-            <td class="sm">数日–数周</td>
+            <td style="text-align:left;color:#fff;font-weight:600">题材退潮与高位股清算</td>
+            <td style="text-align:left;color:var(--txt2)">涨停 32（连降三日）、跌停 26、连板仅 5 只、最高 3 板、1→2 仅 11.8%；常山北明 −10.02%、西安饮食 −10.03%</td>
+            <td><span style="color:#f6bd63;font-weight:700">25%</span></td>
+            <td class="sm">延续（未见冰点反转）</td>
           </tr>
           <tr>
             <td><span class="rank-num">3</span></td>
-            <td style="text-align:left;color:#fff;font-weight:600">超跌修复 + 高低切换（存量搬筹码）</td>
-            <td style="text-align:left;color:var(--txt2)">昨日 4,463 跌 → 今日 4,671 涨；微盘 +1.83% vs 上证50 −0.03%；石油 −1.74% vs 消费 +3.9%</td>
+            <td style="text-align:left;color:#fff;font-weight:600">红利 / 消费资金流出</td>
+            <td style="text-align:left;color:var(--txt2)">中证红利 −0.55% 收在日内 0.1%；旅游 −4.33%、酒店餐饮 −4.10%、渔业 −5.20%、白酒 −1.08%</td>
             <td><span style="color:#7db4ff;font-weight:700">25%</span></td>
-            <td class="sm">1–2 日（易衰减）</td>
+            <td class="sm">2–3 日</td>
           </tr>
           <tr>
             <td><span class="rank-num">4</span></td>
-            <td style="text-align:left;color:#dbe6f2">半导体产业景气数据密集</td>
-            <td style="text-align:left;color:var(--txt2)">高盛上调设备支出至 1,550 亿美元；SEMI 1,659 亿/+23.2%；台积电 11 月 +63.5%；美光 +11%</td>
-            <td><span style="color:var(--txt3);font-weight:700">10%</span></td>
-            <td class="sm">数日（依赖美股）</td>
+            <td style="text-align:left;color:#fff;font-weight:600">地量环境放大分化</td>
+            <td style="text-align:left;color:var(--txt2)">成交 1.40 万亿，股数较 20 日均量 −17.3%；4 只光模块占全市场 4.1% 成交</td>
+            <td><span style="color:#7db4ff;font-weight:700">10%</span></td>
+            <td class="sm">延续至放量</td>
           </tr>
           <tr>
-            <td><span class="rank-num" style="background:rgba(139,150,168,.12);color:#93a2b5">5</span></td>
-            <td style="text-align:left;color:var(--txt3)">噪音</td>
-            <td style="text-align:left;color:var(--txt3)">汽车出口破千万辆、数字人国标、特朗普表态</td>
+            <td><span class="rank-num">5</span></td>
+            <td style="text-align:left;color:#fff;font-weight:600">噪音</td>
+            <td style="text-align:left;color:var(--txt2)">个股公告、板块轮动</td>
             <td><span style="color:var(--txt3);font-weight:700">&lt;5%</span></td>
             <td class="sm">无</td>
           </tr>
         </tbody>
       </table>
-      <div style="margin-top:9px;padding:9px 11px;background:rgba(18,184,134,.05);border-left:2px solid var(--dn);border-radius:5px;font-size:10.5px;color:var(--txt2);line-height:1.65">
-        <b style="color:var(--dn2)">反事实验证（三条同时成立，排除单因子解释）：</b>
-        若主因是①，为何午后回落而日韩港收高？→ 回落源于内部量能不继。若主因是③，为何石油独跌而消费 +3.9%？→ 存在明确方向性催化。若主因是④，为何电子仅 +1.21%、午后全线回落？→ 产业数据只能解释个股，解释不了指数。
+      <div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--txt3);line-height:1.65">
+        <b style="color:var(--dn2)">反事实验证：</b>
+        若主因是③（消费/红利流出），为何创业板能涨 1.29%？→ 资金未离场，只是换到算力链。若主因是①（光模块吸筹），为何半导体仅 +0.13%、寒武纪 −3.70%？→ 押注的是光模块这一细分，而非整个科技。若主因是④（地量），为何成交额反而 +3.7%？→ 增量集中在高价股，股数仍萎缩。
       </div>
     </div>
   </section>
 
-  <!-- ============ 9 明日观察清单 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">09</span><h2>明日观察清单 · 12-11（周五）</h2>
-      <span class="note">全部可验证，禁止「关注市场情绪变化」类表述</span>
+      <span class="idx">09</span><h2>明日（12-17）观察清单</h2>
+      <span class="note">核心矛盾：单极行情能走多远，以及其余 3,900 只股票何时止跌</span>
     </div>
     <div class="chk">
       <div class="chk-row">
         <div class="no">01</div>
-        <div class="ob"><b>两市成交额</b><br><span class="sm">今日 1.67 万亿（放量 2,455 亿），但午后逐级缩量</span></div>
-        <div class="cf">站稳 <b>1.7 万亿</b>以上 → 修复延续、承接有力</div>
-        <div class="fg">回落至 <b>1.5 万亿</b>以下 → 一日游脉冲，换手型普涨结束</div>
+        <div class="ob"><b>光模块是否加速赶顶</b><br><span class="sm">中际旭创 206 亿/+6.41%、源杰 +11.96%</span></div>
+        <div class="cf">放量续涨、板块涨停家数增加 → 主线级别行情</div>
+        <div class="fg">冲高回落、龙头长上影 → 单日情绪高潮</div>
       </div>
       <div class="chk-row">
         <div class="no">02</div>
-        <div class="ob"><b>科创50 能否收复 1400</b><br><span class="sm">今日收 1,387.14，收在日内区间仅 9.2%，上影 7.01%</span></div>
-        <div class="cf">开盘 30 分钟内站上 <b>1,400</b> 并守住 → 洗盘，设备主线延续</div>
-        <div class="fg">开盘跌破 <b>1,380</b> 且不能回补 → 追高盘转抛压，套牢确认</div>
+        <div class="ob"><b>跌停家数（26 家）</b><br><span class="sm">连续两日 20 家以上</span></div>
+        <div class="cf">回落至 10 家以下 → 个股止跌</div>
+        <div class="fg">升破 40 家 → 全面杀跌，指数补跌</div>
       </div>
       <div class="chk-row">
         <div class="no">03</div>
-        <div class="ob"><b>大消费次日承接</b><br><span class="sm">西安饮食 5 板、7 天涨 50%、换手 45%、PB 39 倍（行业 1.7）</span></div>
-        <div class="cf">缩量续板 + 板块内上涨占比仍 <b>&gt;60%</b> → 消费主线成气候</div>
-        <div class="fg">放量炸板 + 板块内上涨占比跌破 <b>50%</b> → 纯游资脉冲结束</div>
+        <div class="ob"><b>中证红利（5,575.57，收在日内 0.1%）</b><br><span class="sm">两连阴，防守端瓦解</span></div>
+        <div class="cf">止跌收阳、守住 5,550 → 防守端重建</div>
+        <div class="fg">跌破 5,550 → 无防守板块，指数下探 3,600</div>
       </div>
       <div class="chk-row">
         <div class="no">04</div>
-        <div class="ob"><b>半导体设备／存储能否续强</b><br><span class="sm">北方华创、中微、拓荆、臻宝科技；隔夜费城半导体</span></div>
-        <div class="cf">费半再涨 + 设备龙头放量新高 → 外围映射延续</div>
-        <div class="fg">费半回落 + 设备 ETF 转折价 → 映射中断，仅剩国产替代</div>
+        <div class="ob"><b>上证指数 3,600 关口</b><br><span class="sm">今日最低 3,606.47</span></div>
+        <div class="cf">守住 3,606 → 箱体震荡延续</div>
+        <div class="fg">收盘跌破 3,600 → 打开下行空间</div>
       </div>
       <div class="chk-row">
         <div class="no">05</div>
-        <div class="ob"><b>12-11 收盘后指数调样生效</b><br><span class="sm">沪深300 换 30 只、中证A500 换 40 只、上证50／科创50 调样</span></div>
-        <div class="cf">尾盘放量但指数平稳 → 被动资金平稳过渡</div>
-        <div class="fg">尾盘单边放量下杀（尤其调出个股）→ 抛压外溢，次日开盘承压</div>
+        <div class="ob"><b>涨停家数与高度（32 家 / 3 板）</b><br><span class="sm">连降三日、连板仅 5 只</span></div>
+        <div class="cf">涨停回升至 50 家以上、出现 4 板 → 情绪修复</div>
+        <div class="fg">涨停跌破 25 家 → 冰点深化</div>
       </div>
       <div class="chk-row">
         <div class="no">06</div>
-        <div class="ob"><b>11 月金融数据</b><br><span class="sm">窗口 12-10 16:00—12-17；预期贷款 1,500–2,000 亿、社融 1.8–1.95 万亿</span></div>
-        <div class="cf">社融 <b>≥1.8 万亿</b>、贷款 ≥1,500 亿 → 宽信用边际改善</div>
-        <div class="fg">社融 <b>&lt;1.7 万亿</b> 或贷款 &lt;1,200 亿 → 宽货币弱信用坐实</div>
+        <div class="ob"><b>半导体能否跟上光模块</b><br><span class="sm">半导体 +0.13%、寒武纪 −3.70%</span></div>
+        <div class="cf">半导体补涨 → 科技行情扩散，指数有支撑</div>
+        <div class="fg">光模块独涨而半导体走弱 → 抽血行情，风险上升</div>
       </div>
       <div class="chk-row">
         <div class="no">07</div>
-        <div class="ob"><b>美国 10 月 CPI（12-10 21:30）</b><br><span class="sm">预期同比 3.8%（前值 3.7%）／核心 2.9%（前值 2.6%）</span></div>
-        <div class="cf">核心 <b>≤2.9%</b> → 加息路径不再上修，外部压制解除</div>
-        <div class="fg">核心 <b>&gt;3.0%</b> → 2027 加息预期再上修，成长估值二次受压</div>
+        <div class="ob"><b>11 月金融数据 / 中央经济工作会议通稿</b><br><span class="sm">仍在窗口内，本次未核实</span></div>
+        <div class="cf">超预期或增量表述 → 政策交易重启</div>
+        <div class="fg">低于预期且无增量 → 内需继续失血</div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 10 昨日清单兑现 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">10</span><h2>昨日观察清单兑现核对 · 12-09 → 12-10</h2>
-      <span class="note">2 确认 / 1 证伪但方向反转 / 1 部分证伪 / 1 部分确认 / 1 未获取</span>
+      <span class="idx">10</span><h2>上一交易日清单兑现（12-15 → 12-16）</h2>
+      <span class="note">2 条确认 / 1 条部分确认 / 2 条证伪 / 2 条未获取</span>
     </div>
     <div class="appx">
       <div class="ax">
         <div class="n">01</div>
-        <div class="it">成交额守住 1.4 万亿 → 缩量磨底；跌破 1.3 万亿 → 收缩加速</div>
-        <div class="rs">成交 <b style="color:var(--up2)">1.67 万亿，放量 2,454.54 亿（+17.3%）</b>，不仅守住还大幅放量</div>
-        <div class="jd jd-ok">确认·超预期</div>
+        <div class="it"><b>半导体反弹能否延续</b><br><span class="sm">确认：续涨 + 放量；证伪：龙头回吐 4%</span></div>
+        <div class="rs">半导体 +0.13%，北方华创 −0.39%，<b style="color:var(--dn2)">未延续</b>；但光模块接力大涨</div>
+        <div class="jd jd-no">证伪</div>
       </div>
       <div class="ax">
         <div class="n">02</div>
-        <div class="it">FOMC 点阵图不上修 2027 路径 → 利空出尽</div>
-        <div class="rs">中值 <b>4.1%→4.6%（隐含 +50bp）</b>、8 人预计 +75bp，<b style="color:var(--up2)">明确上修</b>；但 10Y 反跌 6.64bp 至 4.953%、A 股高开普涨</div>
-        <div class="jd jd-no">证伪·方向反转</div>
+        <div class="it"><b>跌停家数回落至 10 家以下</b><br><span class="sm">12-15 为 31 家</span></div>
+        <div class="rs">26 家，<b style="color:var(--dn2)">仅小幅回落</b>，未达确认条件</div>
+        <div class="jd jd-half">部分确认</div>
       </div>
       <div class="ax">
         <div class="n">03</div>
-        <div class="it">中际旭创能否守住 400（昨收 404.52、盘中低 398.5）</div>
-        <div class="rs">收 <b style="color:var(--up2)">413.55（+2.23%）</b>，盘中最低 408.10，守住；但最高 428.08 未触 MA5（449），且成交 161.73 亿<b>放量</b></div>
-        <div class="jd jd-ok">确认</div>
+        <div class="it"><b>成交额回升 1.5 万亿</b><br><span class="sm">证伪：跌破 1.25 万亿</span></div>
+        <div class="rs">1.40 万亿（+3.7%），未达 1.5 万亿，但未触发证伪</div>
+        <div class="jd jd-half">部分确认</div>
       </div>
       <div class="ax">
         <div class="n">04</div>
-        <div class="it">电科网安 6 连板能否续：续板 → 分支延续；断板放量炸板 → 退潮加速</div>
-        <div class="rs"><b>断板</b>，收 +3.95%、换手 20.88%、成交 40.72 亿；5→6 晋级 0%；长虹美菱 −5.69%、神州信息 −4%+。但东信和平 2 板、盛邦安全 +19.98% 接力</div>
-        <div class="jd jd-half">部分证伪</div>
+        <div class="it"><b>上证50 能否止跌</b><br><span class="sm">12-15 −0.63%，收在 2.2%</span></div>
+        <div class="rs">−0.01%，收在日内 74.1%，<b style="color:var(--up2)">有效止跌</b></div>
+        <div class="jd jd-ok">确认</div>
       </div>
       <div class="ax">
         <div class="n">05</div>
-        <div class="it">11 月金融数据（12-10—17 窗口，16:00 前后）</div>
-        <div class="rs">截至 15:16 报告生成时<b>尚未发布</b>，当日盘面未定价</div>
-        <div class="jd jd-na">未获取</div>
+        <div class="it"><b>连板高度出现 4 板</b><br><span class="sm">12-15 最高 3 板</span></div>
+        <div class="rs">最高仍为 3 板（首开股份），连板股降至 5 只，<b style="color:var(--dn2)">3→4 为 0%</b></div>
+        <div class="jd jd-no">证伪</div>
       </div>
       <div class="ax">
         <div class="n">06</div>
-        <div class="it">权重企稳：银行/食品饮料跌幅 &lt;0.5% → 指数底夯实；权重放量补跌 &gt;1% → 护盘撤退</div>
-        <div class="rs">银行 <b style="color:var(--up2)">+0.33%</b>、食品饮料 <b style="color:var(--up2)">+1.63%</b> 双红；但<b>石油石化 −1.74%（中国石油 −5%）、上证50 −0.03%</b>——红利内部剧烈分化</div>
-        <div class="jd jd-half">部分确认</div>
+        <div class="it"><b>费半 −3.28% 的二次传导</b><br><span class="sm">确认：A 股半导体继续脱钩</span></div>
+        <div class="rs">费半 −0.59%，A 股半导体 +0.13%、光模块大涨，<b>脱钩延续</b></div>
+        <div class="jd jd-ok">确认</div>
+      </div>
+      <div class="ax">
+        <div class="n">07</div>
+        <div class="it"><b>11 月金融数据 / 会议通稿</b><br><span class="sm">披露窗口内</span></div>
+        <div class="rs">截至 15:33 未核实是否发布，<b>不作推断</b></div>
+        <div class="jd jd-na">未获取</div>
       </div>
     </div>
-
-    <div class="card" style="margin-top:11px;border-left:3px solid var(--blue)">
-      <div style="font-size:11px;color:var(--blue);font-weight:700;margin-bottom:6px">最重要的一条：#02 + #04 的组合，揭示了今日行情的本质</div>
-      <div style="font-size:11.5px;color:var(--txt2);line-height:1.8">
-        <b style="color:#fff">#02</b> 告诉我们：连「点阵图上修 50bp」这样的硬鹰派信息都被市场完全钝化（10Y 反而跌破 5%、美股 V 形、A 股高开普涨）。这说明当前定价的主导变量<b style="color:#dbe6f2">已从「外部利率」切换到「内部政策 + 超跌修复」</b>——外部利率从 12-04 那种方向性冲击，降级为间歇性压制。这是本周最重要的定价机制变化。<br>
-        <b style="color:#fff">#04</b> 给出了这轮修复的<b style="color:#dbe6f2">质量评级</b>：所有 4 板以上高标全灭，接力的是首板（占比 77%）和二板。这轮修复的钱来自<b style="color:#dbe6f2">低位补涨，不是高位加仓</b>——所以它能扩散（4,671 家上涨），但不能升级（最高板锁死 5 板）。<br>
-        把两者放在一起：<b style="color:#f6bd63">外部靴子落地给了「敢买」的理由，内部政策与超跌给了「买什么」的方向，但增量资金不足，钱只能从高位搬到低位、从石油搬到消费，于是打出一根放量长上影。</b>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 11 风险 ============ -->
-  <section>
-    <div class="sec-head">
-      <span class="idx">11</span><h2>风险提示 · 最容易被忽视的一条</h2>
-    </div>
-    <div class="card" style="border-left:3px solid var(--up)">
-      <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:7px">「天量 ETF + 长上影」制造的套牢盘，与指数调样日的被动抛压正面相撞</div>
-      <div style="font-size:11.5px;color:var(--txt2);line-height:1.8">
-        今日最危险的信号不是指数涨得少，而是<b style="color:#fff">科创半导体 ETF 华夏成交 265.24 亿（刷新历史天量，前高 204.3 亿）、盘中一度涨超 15%、收盘不足 3%</b>——意味着超过 265 亿资金在 +15% 附近接盘且收盘全部浮亏。同样的结构出现在科创50（+6.8%→+0.44%）、6 只半导体设备 ETF（早盘涨停后集体打开）、臻宝科技等 20CM 标的（午后涨幅腰斩）。<br>
-        这批筹码<b style="color:#fff">成本高、持有期短、止损纪律严</b>。明日若开盘不能快速收复 1,400，会从「浮亏」转为「止损」，形成自我强化的抛压。而 12-11 恰是沪深300 换 30 只、中证A500 换 40 只的调样生效日——<b style="color:var(--up2)">两股抛压在同一交易日叠加</b>。
-      </div>
-      <div style="margin-top:10px;padding:9px 11px;background:rgba(240,69,74,.06);border-radius:5px;font-size:11px;color:var(--txt2);line-height:1.7">
-        <b style="color:var(--up2)">前兆信号（按出现顺序）：</b>
-        ① 明日 09:30–10:00 科创50 开盘低于 1,380 且半小时不回补 → 套牢盘开始止损；
-        ② 半导体设备 ETF 由溢价转折价、成交额较今日腰斩 → 追高资金离场；
-        ③ 两市成交额跌破 1.5 万亿 → 承接消失；
-        ④ 三者同时出现 → 今日「放量普涨」被正式确认为「事件驱动一日游 + 高位换手」，指数将回补今日跳空缺口（沪指 3,635–3,646）。
+    <div class="card" style="margin-top:11px">
+      <div style="font-size:12px;line-height:1.8;color:var(--txt2)">
+        <b style="color:#fff">最重要的一条复盘教训：</b>12-15 报告判断「半导体逆势反弹可能是最后的多头，龙头回吐则市场失去唯一亮点」。12-16 北方华创 −0.39%、半导体仅 +0.13%，确实验证了龙头乏力；但市场没有下跌，而是<b style="color:var(--dn2)">换了一个更窄的支点——光模块</b>。
+        「单极行情」的风险不在于板块本身，而在于<b>支点越来越窄、覆盖的股票越来越少</b>（3,943 家下跌）。
       </div>
     </div>
   </section>
 
-  <!-- ============ 12 数据缺口 ============ -->
   <section>
     <div class="sec-head">
-      <span class="idx">12</span><h2>数据缺口与口径声明</h2>
-      <span class="note">宁可留白，不编造；不以前一交易日数据替代</span>
+      <span class="idx">11</span><h2>风险提示 · 当前最容易被忽视的风险</h2>
+      <span class="note">按「最易被忽视且影响大」排序</span>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;line-height:1.85;color:var(--txt2)">
+        <b style="color:var(--up2)">一、指数被单极板块「美化」。</b>
+        创业板 +1.29% 完全由光模块贡献（中际旭创 +6.41%、新易盛 +5.37%），若剔除这 4 只，创业板大概率收跌；<b style="color:#dbe6f2">用指数判断市场强弱会严重误判</b>，应改用中位数（−0.84%）与下跌家数（3,943）。<br>
+        <b style="color:var(--up2)">二、光模块的成交占比已达极值。</b>
+        4 只股票占全市场 4.1% 成交、单只 206 亿，接近情绪高潮特征；一旦次日冲高回落，将同时抽走指数支撑与流动性。<br>
+        <b style="color:var(--up2)">三、红利两连阴且收在日内最低，防守端已无缓冲。</b>
+        中证红利 −0.55%、收在 0.1% 位置，旅游/餐饮/渔业连续两日大跌——若指数下探 3,600，缺少承接板块。<br>
+        <b style="color:var(--up2)">四、短线情绪接近冰点，但不是反转信号。</b>
+        涨停 32、连板 5 只、1→2 仅 11.8%，冰点之后可能还有冰点；需看到「涨停回升 + 跌停收敛 + 高度打开」三者同时出现。<br>
+        <b style="color:var(--txt3)">前兆信号（按出现顺序）：</b>① 中际旭创冲高回落且成交再创新高；② 跌停家数回升至 40 家以上；③ 红利跌破 5,550；④ 沪指收盘跌破 3,600 → 下一目标 3,560。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="idx">12</span><h2>数据缺口与口径说明</h2>
+      <span class="note">以下为本次未能取得或存在口径冲突的字段</span>
     </div>
     <div class="card gap">
-      <div class="li"><span>未获取项</span><span>全部A股涨跌幅中位数／涨幅&gt;5% 与跌幅&gt;5% 家数／各指数 20 日均量精确值／沪深300·北证50·上证50 日内高低点与振幅／各行业成交额占比及环比／成交额前 20 完整名单／沪深港通成交总额（数据源返回沪股通 7,267.40 亿 + 深股通 7,846.73 亿，合计占两市成交 90%，与常识严重不符，疑为区间累计或标的合计口径，<b>不予采用</b>）／12-10 当日两融（T+1，12-11 披露）／11 月金融数据（截至 15:16 未发布）／中央经济工作会议通稿（处于召开窗口，当日未见通稿，<b>内容未获取，不作推断</b>）。</span></div>
-      <div class="li"><span>口径冲突</span><span>成交额 16,672.76 亿（沪 8,037.81 + 深 8,634.95，采信）vs 16,786.5 亿 vs 16,787 亿；涨停 60 家（采信）vs 62 家 vs 57 家 vs 80 家（含 ST/北交所全口径）；中证1000 +1.18%（中证官网，采信）vs 个别媒体「涨超 2.5%」（盘中快照）；中证2000 +1.63%（官网，采信）vs 媒体「+2.16%」（剔除）；微盘股为同花顺概念指 1,374.14/+1.83%，万得口径点位不可比；会稽山「4 连板」vs「3 进 4 未封 +7.06%」并列；主力净流入全市场 +619.9 亿（第三方盘中 11:40 快照）vs 上证口径 +107.08 亿（交易所收盘）。</span></div>
-      <div class="li"><span>北向资金</span><span>沪深港通自 2024-08 起已停止披露每日净买入额，<b>本页不提供任何「北向净流入/流出 XX 亿」的表述</b>，仅讨论成交额或季度持股。</span></div>
-      <div class="li"><span>时点纪律</span><span>A 股为 12-10 15:00 收盘；两融为 12-09 T+1；隔夜美股为 12-09 纽约收盘；美债/黄金/原油/铜为 12-09 收盘并单列 12-10 日内变动；恒指/恒科/日经/KOSPI 为 12-10 收盘；美元指数 12-10 15:13 快照；人民币中间价 12-10 09:15 发布；FOMC 决议 12-10 03:00（北京时间）。</span></div>
-      <div class="li"><span>推断标注</span><span>中位数方向、5 日均值比较、「存量博弈非增量入场」「换手放大非增量建仓」「情绪修复中段非发酵」「低位补涨非高位加仓」「天量 ETF 套牢盘构成明日抛压」、主因解释力百分比，均为<b>推断/估算</b>，非一手事实。收盘位置、价差、涨跌家数比、上涨占比均按公开收盘价计算，可复现。</span></div>
+      <div class="li"><span>未获取项</span><span>12-15 两融（T+1，数据源不可用）／主力资金收盘口径（数据源不可用，不以盘中快照冒充）／中证2000 与微盘股指数／申万一级 31 行业（改用腾讯「申万二级」124 行业）／日经、KOSPI、美元指数、10 年期美债、布伦特原油／高开率／各行业成交额占比及环比／沪深港通成交额（2024-08 起停止披露每日净买入，本报告不作北向表述）／11 月金融数据与中央经济工作会议通稿（截至 15:33 未核实）。</span></div>
+      <div class="li"><span>口径冲突</span><span>成交额 14,017.39 亿（沪 6,620.28 + 深 7,397.11，指数口径，采信）vs 全A含北交所个股合计 14,101.61 亿（新浪快照）；涨停 32 家（自算）与同花顺涨停池 32 家<b style="color:var(--dn2)">完全一致</b>；跌停 26 家为自算（卧龙新能、华电辽能、好当家、南宁百货、国芳集团、恒尚节能、望变电气、利通电子等）；最高连板 3 板（同花顺连板池，首开股份）；成交量 20 日均量比较为「股数」口径（沪 −16.6% / 深 −18.2%），与成交额环比（+3.7%）方向相反，已在正文分别标注。</span></div>
+      <div class="li"><span>时点纪律</span><span>A 股为 12-16 15:00 收盘；隔夜美股为 12-15 纽约收盘；港股为 12-16 15:11 盘中（未收盘）；黄金/原油/铜为 12-16 15:11 快照；20 日均量取自新浪指数日线（截至 12-15，不含当日）。</span></div>
+      <div class="li"><span>推断标注</span><span>「单极虹吸」「剔除光模块后短线接近冰点」「光模块与海外算力股脱钩」「红利防守端瓦解」「指数被单极板块美化」、主因解释力百分比，均为<b>推断</b>，非一手事实。涨跌幅、收盘位置、涨跌家数、中位数、涨跌停与炸板、晋级率均按收盘价计算，可复现。</span></div>
     </div>
   </section>
 
   <footer>
     <span>本文为市场复盘分析，不构成投资建议。</span>
-    <span>数据基准 2026-12-10 15:00 收盘 ｜ 报告生成 2026-12-10 15:16 ｜ 配套报告：2026-12-10_A股盘后深度复盘.md</span>
+    <span>数据基准 2026-12-16 15:00 收盘 ｜ 报告生成 2026-12-16 15:33 ｜ 配套报告：reports/A股每日走势分析_2026-12-16_1533.md</span>
   </footer>
 
 </div>
