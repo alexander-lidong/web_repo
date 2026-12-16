@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>指数数据看板 · Index Data Window</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #111823;
+    --panel-2: #0d131c;
+    --border: #1e2836;
+    --border-soft: rgba(30, 40, 54, .6);
+    --text: #d7dde6;
+    --muted: #8a94a3;
+    --dim: #5d6a80;
+    --accent: #4c8dff;
+    --up: #ff5d5d;      /* 上涨-红（A股惯例） */
+    --down: #35c08e;    /* 下跌-绿（A股惯例） */
+    --low: #2fbf71;     /* 低估-绿 */
+    --mid: #e5b567;     /* 中间-黄 */
+    --high: #ef5350;    /* 高估-红 */
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 14px;
+    --maxw: 1240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1000px 480px at 90% -10%, rgba(76,141,255,.08), transparent 60%),
+      radial-gradient(800px 420px at -6% 8%, rgba(212,169,79,.06), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 26px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+
+  /* ===== 顶部 ===== */
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+  .brand h1 { font-size: 21px; letter-spacing: .02em; }
+  .brand h1 em { font-style: normal; font-size: 11.5px; color: var(--dim); letter-spacing: .18em; text-transform: uppercase; margin-left: 10px; }
+  .brand p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; transition: .18s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--text); border-color: #2c3a4d; }
+  .tab.active { color: #fff; border-color: var(--accent); background: rgba(76,141,255,.14); }
+  .tab .cnt {
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    background: #1a2330; border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center;
+  }
+  .tab.active .cnt { color: var(--accent); background: rgba(76,141,255,.16); }
+
+  .notice {
+    border: 1px dashed #2a3850; border-radius: 10px; background: rgba(76,141,255,.05);
+    color: var(--muted); font-size: 12.5px; padding: 9px 14px; margin: 14px 0 22px;
+  }
+  .notice b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+
+  /* ===== 分区 ===== */
+  .section { margin-bottom: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 17px; display: flex; align-items: center; gap: 9px; }
+  .sec-head h2::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  .sec-cnt { font-size: 12px; color: var(--dim); }
+  .empty {
+    border: 1px dashed var(--border); border-radius: 12px; background: var(--panel-2);
+    padding: 30px; text-align: center; color: var(--dim); font-size: 13px;
+  }
+
+  /* ===== 指数卡片 ===== */
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px; transition: border-color .2s;
+    animation: fadein .35s ease both;
+  }
+  .card:hover { border-color: #2c3a4d; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .idx-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .idx-name { font-size: 16.5px; font-weight: 700; }
+  .idx-code { font-family: var(--mono); font-size: 12px; color: var(--muted); background: #1a2330; border-radius: 6px; padding: 2px 8px; }
+  .sec-chip { font-size: 11px; color: var(--dim); border: 1px solid var(--border); border-radius: 999px; padding: 1.5px 9px; }
+  .vbadge { margin-left: auto; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3.5px 13px; }
+  .vbadge.low  { color: var(--low);  background: rgba(47,191,113,.12);  border: 1px solid rgba(47,191,113,.38); }
+  .vbadge.mid  { color: var(--mid);  background: rgba(229,181,103,.12); border: 1px solid rgba(229,181,103,.38); }
+  .vbadge.high { color: var(--high); background: rgba(239,83,80,.12);   border: 1px solid rgba(239,83,80,.38); }
+  .vbadge.none { color: var(--dim);  border: 1px dashed var(--border); }
+
+  /* ETF / 基金 */
+  .etf-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .strip-label { font-size: 12px; color: var(--dim); flex: none; letter-spacing: .04em; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px;
+    background: #16202c; border: 1px solid #24303e; border-radius: 999px; padding: 4px 11px;
+  }
+  .chip em { font-style: normal; font-size: 11px; border-radius: 4px; padding: .5px 6px; }
+  .chip.in  em { color: #7db3ff; background: rgba(76,141,255,.15); }
+  .chip.out em { color: #c39bff; background: rgba(178,132,255,.15); }
+  .chip b { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+  .chip.none { color: var(--dim); border-style: dashed; background: transparent; }
+
+  /* 统计区 */
+  .stats {
+    display: grid; grid-template-columns: 168px minmax(0, 1fr) 252px;
+    gap: 14px; align-items: stretch;
+    background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .stat-cell { min-width: 0; }
+  .stat-label { font-size: 11.5px; color: var(--dim); margin-bottom: 6px; letter-spacing: .04em; }
+  .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .stat-val.up { color: var(--up); }
+  .stat-val.dn { color: var(--down); }
+  .stat-val.flat { color: var(--muted); }
+
+  /* 近12个月柱状图 */
+  .mchart { display: flex; gap: 5px; align-items: stretch; height: 100%; }
+  .mcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mval { font-family: var(--mono); font-size: 9.5px; line-height: 1.2; color: var(--dim); white-space: nowrap; }
+  .mval.up { color: var(--up); }
+  .mval.dn { color: var(--down); }
+  .mzone { position: relative; width: 100%; height: 52px; flex: none; }
+  .mzone::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #243043; }
+  .mbar { position: absolute; left: 20%; right: 20%; }
+  .mbar.up { bottom: 50%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--up), rgba(255,93,93,.4)); }
+  .mbar.dn { top: 50%; border-radius: 0 0 2px 2px; background: linear-gradient(180deg, rgba(53,192,142,.4), var(--down)); }
+  .mlab { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
+  .mempty { font-size: 12px; color: var(--dim); align-self: center; }
+
+  /* 分位数 */
+  .prow { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  .plab { width: 58px; flex: none; font-size: 12px; color: var(--muted); }
+  .ptrack { flex: 1; height: 8px; background: #1a2330; border-radius: 999px; overflow: hidden; }
+  .pfill { display: block; height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .pfill.low  { background: var(--low); }
+  .pfill.mid  { background: var(--mid); }
+  .pfill.high { background: var(--high); }
+  .pval { width: 54px; flex: none; text-align: right; font-family: var(--mono); font-size: 12px; }
+  .pval.low { color: var(--low); } .pval.mid { color: var(--mid); } .pval.high { color: var(--high); }
+  .pnote { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
+
+  /* 成分股表 */
+  .cons-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cons-head b { font-size: 13.5px; }
+  .cons-head .sub2 { font-size: 11.5px; color: var(--dim); }
+  .cons-head .more { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+  .ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ctable th {
+    text-align: left; font-weight: 500; font-size: 11.5px; color: var(--dim);
+    padding: 7px 10px; border-bottom: 1px solid var(--border); letter-spacing: .04em;
+  }
+  .ctable td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+  .ctable tbody tr:last-child td { border-bottom: none; }
+  .ctable tbody tr:hover td { background: rgba(76,141,255,.045); }
+  td.rk { width: 34px; font-family: var(--mono); color: var(--dim); }
+  td.cn { font-weight: 600; }
+  td.cp { color: var(--muted); }
+  td.wt { width: 200px; }
+  .wcell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .wbar { width: 100px; height: 6px; background: #1a2330; border-radius: 999px; overflow: hidden; flex: none; }
+  .wbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #35549c, var(--accent)); }
+  td.wt span { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; }
+  .cempty { padding: 16px 10px; font-size: 12.5px; color: var(--dim); }
+
+  /* 页脚图例 */
+  .foot {
+    margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border);
+    color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* 响应式 */
+  @media (max-width: 1020px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat-cell.monthly { grid-column: 1 / -1; order: -1; }
+    td.wt { width: 150px; }
+    .wbar { width: 64px; }
+  }
+  @media (max-width: 620px) {
+    .stats { grid-template-columns: 1fr; }
+    .vbadge { margin-left: 0; }
+    td.wt { width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>指数数据看板<em>Index Data Window</em></h1>
+      <p>成分股 · ETF/基金 · 月度涨跌 · 分位数与估值评价</p>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <div class="notice">模板已就绪：待录入指数清单 —— 打开本文件，在脚本顶部 <b>INDEX_DATA</b> 中按字段注释添加指数即可，A股 / 港股 / 美股 / 其他国外指数各为一个数组分区。</div>
+
+  <main id="main"></main>
+
+  <footer class="foot">
+    <span><i class="dot" style="background:var(--up)"></i>上涨 / 高估（红）</span>
+    <span><i class="dot" style="background:var(--down)"></i>下跌（绿）</span>
+    <span><i class="dot" style="background:var(--low)"></i>低估（绿）</span>
+    <span><i class="dot" style="background:var(--mid)"></i>估值中间（黄）</span>
+    <span><i class="dot" style="background:var(--accent)"></i>成分股占比条 · 场内/场外基金</span>
+    <span style="margin-left:auto">成分股默认按占比降序，超过 20 只时仅展示前 20 大</span>
+  </footer>
+</div>
+
+<script>
+/* ================================================================
+ *  指数数据配置区 —— 在此处添加 / 修改指数（提供清单后按此格式填入）
+ * ================================================================
+ *  分区键固定为四类："A股指数" | "港股" | "美股" | "其他国外指数"
+ *
+ *  每个指数对象的字段：
+ *  name          指数名称（必填）
+ *  code          指数代码（可空）
+ *  etfs          该指数对应的场内/场外主流 ETF、基金列表（可空数组）
+ *                每项: { type: "场内" | "场外", name: "基金名称", code: "基金代码" }
+ *  ytd           年初至今涨跌幅，百分数，如 6.38 表示 +6.38%（可空）
+ *  monthly       过去12个月每月涨跌幅，按时间从旧到新排列（可空）
+ *                每项: { month: "2025-12", change: -1.5 }  （change 为百分数）
+ *  p5            5年分位数，0~100（可空）
+ *  p10           10年分位数，0~100（可空）
+ *  valuation     估值评价："低估" | "中间" | "高估"（可省略；
+ *                省略时按 p10 分位自动判断：≤30 低估，≥70 高估，其余为中间）
+ *  constituents  成分股列表（可空），自动按占比降序排列，超过20只仅展示前20
+ *                每项: { name: "公司名称", product: "产品/产业信息", weight: 12.8 }
+ * ================================================================ */
+const INDEX_DATA = {
+  "A股指数": [
+    /* ↓↓↓ 以下为演示数据（示例），提供真实指数清单后可整体替换或删除 ↓↓↓ */
+    {
+      name: "示例指数（演示数据 · 待替换）",
+      code: "000000",
+      etfs: [
+        { type: "场内", name: "示例ETF", code: "510000" },
+        { type: "场内", name: "示例ETF联接", code: "510100" },
+        { type: "场外", name: "示例指数基金A", code: "000000" }
+      ],
+      ytd: 11.50,
+      monthly: [
+        { month: "2025-12", change: -1.5 },
+        { month: "2026-01", change: 2.3 },
+        { month: "2026-02", change: 4.1 },
+        { month: "2026-03", change: -0.8 },
+        { month: "2026-04", change: 1.2 },
+        { month: "2026-05", change: -2.4 },
+        { month: "2026-06", change: 3.6 },
+        { month: "2026-07", change: 0.5 },
+        { month: "2026-08", change: -1.1 },
+        { month: "2026-09", change: 2.8 },
+        { month: "2026-10", change: 1.9 },
+        { month: "2026-11", change: -0.6 }
+      ],
+      p5: 46.2,
+      p10: 38.5,
+      valuation: "中间",
+      constituents: [
+        { name: "示例科技", product: "人工智能算力、云计算服务", weight: 12.8 },
+        { name: "示例银行", product: "存贷款、财富管理", weight: 9.6 },
+        { name: "示例白酒", product: "高端白酒生产与销售", weight: 8.4 },
+        { name: "示例新能源", product: "动力电池、光伏组件", weight: 7.2 },
+        { name: "示例医药", product: "创新药、医疗器械", weight: 5.9 },
+        { name: "示例半导体", product: "芯片设计、晶圆制造", weight: 5.1 },
+        { name: "示例家电", product: "智能家电、白电整机", weight: 4.3 },
+        { name: "示例保险", product: "人身险、财产险", weight: 3.8 }
+      ]
+    }
+    /* ↑↑↑ 演示数据结束 ↑↑↑ */
+  ],
+  "港股": [],
+  "美股": [],
+  "其他国外指数": []
+};
+
+/* ================= 以下为渲染逻辑，通常无需修改 ================= */
+const SECTIONS = ["A股指数", "港股", "美股", "其他国外指数"];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtPct = v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+
+function valuationOf(d) {
+  if (d.valuation) return d.valuation;
+  const p = d.p10 != null ? d.p10 : d.p5;
+  if (p == null) return null;
+  if (p <= 30) return '低估';
+  if (p >= 70) return '高估';
+  return '中间';
+}
+
+function monthLabel(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[2] + '月' : String(m);
+}
+function monthFull(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[1] + '年' + t[2] + '月' : String(m);
+}
+
+function ytdCell(v) {
+  if (v == null) return '<div class="stat-val flat">—</div>';
+  const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'flat');
+  const arrow = v > 0 ? '▲' : (v < 0 ? '▼' : '—');
+  return '<div class="stat-val ' + c + '">' + arrow + ' ' + fmtPct(v) + '</div>';
+}
+
+function monthlyChart(list) {
+  if (!list || !list.length) return '<div class="mempty">暂无月度数据</div>';
+  const data = list.slice(-12);
+  const maxAbs = Math.max.apply(null, data.map(x => Math.abs(x.change || 0)).concat([0.1]));
+  const cols = data.map(x => {
+    const v = Number(x.change) || 0;
+    const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'up');
+    const h = Math.max(Math.abs(v) / maxAbs * 46, 3);
+    return '<div class="mcol" title="' + esc(monthFull(x.month)) + '：' + fmtPct(v) + '">' +
+      '<span class="mval ' + c + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>' +
+      '<div class="mzone"><i class="mbar ' + c + '" style="height:' + h + '%"></i></div>' +
+      '<span class="mlab">' + esc(monthLabel(x.month)) + '</span></div>';
+  }).join('');
+  return '<div class="mchart">' + cols + '</div>';
+}
+
+function pctRow(label, v) {
+  if (v == null) {
+    return '<div class="prow"><span class="plab">' + label + '</span>' +
+      '<div class="ptrack"></div><span class="pval">—</span></div>';
+  }
+  const col = v <= 30 ? 'low' : (v >= 70 ? 'high' : 'mid');
+  const w = Math.min(Math.max(v, 0), 100);
+  return '<div class="prow" title="历史' + label + '分位数：' + v.toFixed(1) + '%">' +
+    '<span class="plab">' + label + '</span>' +
+    '<div class="ptrack"><i class="pfill ' + col + '" style="width:' + w + '%"></i></div>' +
+    '<span class="pval ' + col + '">' + v.toFixed(1) + '%</span></div>';
+}
+
+function etfChips(list) {
+  if (!list || !list.length) return '<span class="chip none">ETF/基金待补充</span>';
+  return list.map(e => {
+    const t = e.type === '场外' ? 'out' : 'in';
+    return '<span class="chip ' + t + '"><em>' + esc(e.type || (t === 'in' ? '场内' : '场外')) + '</em>' +
+      esc(e.name) + (e.code ? '<b>' + esc(e.code) + '</b>' : '') + '</span>';
+  }).join('');
+}
+
+function consTable(list) {
+  if (!list || !list.length) return '<div class="cempty">成分股数据待补充</div>';
+  const sorted = list.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 20);
+  const maxW = sorted[0].weight || 1;
+  const rows = sorted.map((c, i) => {
+    const w = c.weight == null ? null : Number(c.weight);
+    const txt = w == null ? '—' : w.toFixed(2) + '%';
+    const bw = w == null ? 0 : Math.max(w / maxW * 100, 2);
+    return '<tr><td class="rk">' + (i + 1) + '</td>' +
+      '<td class="cn">' + esc(c.name) + '</td>' +
+      '<td class="cp">' + esc(c.product || '—') + '</td>' +
+      '<td class="wt"><div class="wcell"><div class="wbar"><i style="width:' + bw + '%"></i></div>' +
+      '<span>' + txt + '</span></div></td></tr>';
+  }).join('');
+  const more = list.length > 20
+    ? '成分股共 ' + list.length + ' 只，仅展示前 20 大'
+    : '共 ' + list.length + ' 只';
+  return '<div class="cons-head"><b>成分股</b><span class="sub2">按指数占比降序排列</span>' +
+    '<span class="more">' + more + '</span></div>' +
+    '<table class="ctable"><thead><tr><th>#</th><th>公司名称</th><th>产品 / 产业信息</th><th>占比</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+
+function indexCard(d, section) {
+  const val = valuationOf(d);
+  const valCls = { '低估': 'low', '中间': 'mid', '高估': 'high' }[val || ''] || 'none';
+  return '<article class="card">' +
+    '<div class="idx-head">' +
+      '<span class="idx-name">' + esc(d.name) + '</span>' +
+      (d.code ? '<span class="idx-code">' + esc(d.code) + '</span>' : '') +
+      '<span class="sec-chip">' + esc(section) + '</span>' +
+      '<span class="vbadge ' + valCls + '">' + (val ? esc(val) : '估值待评') + '</span>' +
+    '</div>' +
+    '<div class="etf-strip"><span class="strip-label">ETF / 基金</span>' + etfChips(d.etfs) + '</div>' +
+    '<div class="stats">' +
+      '<div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div>' + ytdCell(d.ytd) +
+        '<div class="pnote">YTD · ' + new Date().getFullYear() + '年</div></div>' +
+      '<div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div>' + monthlyChart(d.monthly) + '</div>' +
+      '<div class="stat-cell"><div class="stat-label">历史分位数</div>' +
+        pctRow('5年分位', d.p5) + pctRow('10年分位', d.p10) + '</div>' +
+    '</div>' +
+    consTable(d.constituents) +
+    '</article>';
+}
+
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => {
+    const list = INDEX_DATA[s] || [];
+    const cards = list.length
+      ? list.map(d => indexCard(d, s)).join('')
+      : '<div class="empty">该分区暂无指数数据 —— 待在脚本顶部 INDEX_DATA 的「' + s + '」数组中添加</div>';
+    return '<section class="section" data-key="' + esc(s) + '">' +
+      '<div class="sec-head"><h2>' + esc(s) + '</h2><span class="sec-cnt">' + list.length + ' 个指数</span></div>' +
+      '<div class="cards">' + cards + '</div></section>';
+  }).join('');
+}
+
+function buildTabs() {
+  const counts = {};
+  let total = 0;
+  SECTIONS.forEach(s => { counts[s] = (INDEX_DATA[s] || []).length; total += counts[s]; });
+  const tabs = [{ key: 'all', label: '全部', count: total }]
+    .concat(SECTIONS.map(s => ({ key: s, label: s, count: counts[s] })));
+  const el = document.getElementById('tabs');
+  el.innerHTML = tabs.map((t, i) =>
+    '<button class="tab' + (i === 0 ? ' active' : '') + '" data-key="' + esc(t.key) + '">' +
+    esc(t.label) + '<span class="cnt">' + t.count + '</span></button>').join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    el.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+    const key = b.dataset.key;
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = (key === 'all' || sec.dataset.key === key) ? '' : 'none';
+    });
+  });
+}
+
+render();
+buildTabs();
+</script>
+</body>
+</html>
