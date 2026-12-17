@@ -1,0 +1,1632 @@
+<html lang="zh-CN" data-trae-theme="dark" class=""><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>指数数据看板 · Index Data Window</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #111823;
+    --panel-2: #0d131c;
+    --border: #1e2836;
+    --border-soft: rgba(30, 40, 54, .6);
+    --text: #d7dde6;
+    --muted: #8a94a3;
+    --dim: #5d6a80;
+    --accent: #4c8dff;
+    --up: #ff5d5d;      /* 上涨-红（A股惯例） */
+    --down: #35c08e;    /* 下跌-绿（A股惯例） */
+    --low: #2fbf71;     /* 低估-绿 */
+    --mid: #e5b567;     /* 中间-黄 */
+    --high: #ef5350;    /* 高估-红 */
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 14px;
+    --maxw: 1240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1000px 480px at 90% -10%, rgba(76,141,255,.08), transparent 60%),
+      radial-gradient(800px 420px at -6% 8%, rgba(212,169,79,.06), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 26px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+
+  /* ===== 顶部 ===== */
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+  .brand h1 { font-size: 21px; letter-spacing: .02em; }
+  .brand h1 em { font-style: normal; font-size: 11.5px; color: var(--dim); letter-spacing: .18em; text-transform: uppercase; margin-left: 10px; }
+  .brand p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; transition: .18s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--text); border-color: #2c3a4d; }
+  .tab.active { color: #fff; border-color: var(--accent); background: rgba(76,141,255,.14); }
+  .tab .cnt {
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    background: #1a2330; border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center;
+  }
+  .tab.active .cnt { color: var(--accent); background: rgba(76,141,255,.16); }
+
+  .notice {
+    border: 1px dashed #2a3850; border-radius: 10px; background: rgba(76,141,255,.05);
+    color: var(--muted); font-size: 12.5px; padding: 9px 14px; margin: 14px 0 22px;
+  }
+  .notice b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+
+  /* ===== 分区 ===== */
+  .section { margin-bottom: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 17px; display: flex; align-items: center; gap: 9px; }
+  .sec-head h2::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  .sec-cnt { font-size: 12px; color: var(--dim); }
+  .empty {
+    border: 1px dashed var(--border); border-radius: 12px; background: var(--panel-2);
+    padding: 30px; text-align: center; color: var(--dim); font-size: 13px;
+  }
+
+  /* ===== 指数卡片 ===== */
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px; transition: border-color .2s;
+    animation: fadein .35s ease both;
+  }
+  .card:hover { border-color: #2c3a4d; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .idx-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .idx-name { font-size: 16.5px; font-weight: 700; }
+  .idx-code { font-family: var(--mono); font-size: 12px; color: var(--muted); background: #1a2330; border-radius: 6px; padding: 2px 8px; }
+  .tagchip { font-size: 11px; border-radius: 999px; padding: 1.5px 9px; border: 1px solid var(--border); color: var(--dim); }
+  .tagchip.cat { color: #9fb0c9; border-color: #2a3646; background: #141c27; }
+  .tagchip.mkt { color: #cbb282; border-color: #41382a; background: #1c1a15; }
+  .vbadge { margin-left: auto; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3.5px 13px; }
+  .vbadge.low  { color: var(--low);  background: rgba(47,191,113,.12);  border: 1px solid rgba(47,191,113,.38); }
+  .vbadge.mid  { color: var(--mid);  background: rgba(229,181,103,.12); border: 1px solid rgba(229,181,103,.38); }
+  .vbadge.high { color: var(--high); background: rgba(239,83,80,.12);   border: 1px solid rgba(239,83,80,.38); }
+  .vbadge.none { color: var(--dim);  border: 1px dashed var(--border); }
+
+  /* ETF / 基金 */
+  .etf-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .strip-label { font-size: 12px; color: var(--dim); flex: none; letter-spacing: .04em; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px;
+    background: #16202c; border: 1px solid #24303e; border-radius: 999px; padding: 4px 11px;
+  }
+  .chip em { font-style: normal; font-size: 11px; border-radius: 4px; padding: .5px 6px; }
+  .chip.in  em { color: #7db3ff; background: rgba(76,141,255,.15); }
+  .chip.out em { color: #c39bff; background: rgba(178,132,255,.15); }
+  .chip b { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+  .chip.none { color: var(--dim); border-style: dashed; background: transparent; }
+
+  /* 统计区 */
+  .stats {
+    display: grid; grid-template-columns: 168px minmax(0, 1fr) 252px;
+    gap: 14px; align-items: stretch;
+    background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .stat-cell { min-width: 0; }
+  .stat-label { font-size: 11.5px; color: var(--dim); margin-bottom: 6px; letter-spacing: .04em; }
+  .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .stat-val.up { color: var(--up); }
+  .stat-val.dn { color: var(--down); }
+  .stat-val.flat { color: var(--muted); }
+
+  /* 近12个月柱状图 */
+  .mchart { display: flex; gap: 5px; align-items: stretch; height: 100%; }
+  .mcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mval { font-family: var(--mono); font-size: 9.5px; line-height: 1.2; color: var(--dim); white-space: nowrap; }
+  .mval.up { color: var(--up); }
+  .mval.dn { color: var(--down); }
+  .mzone { position: relative; width: 100%; height: 52px; flex: none; }
+  .mzone::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #243043; }
+  .mbar { position: absolute; left: 20%; right: 20%; }
+  .mbar.up { bottom: 50%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--up), rgba(255,93,93,.4)); }
+  .mbar.dn { top: 50%; border-radius: 0 0 2px 2px; background: linear-gradient(180deg, rgba(53,192,142,.4), var(--down)); }
+  .mlab { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
+  .mempty { font-size: 12px; color: var(--dim); align-self: center; }
+
+  /* 分位数 */
+  .prow { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  .plab { width: 58px; flex: none; font-size: 12px; color: var(--muted); }
+  .ptrack { flex: 1; height: 8px; background: #1a2330; border-radius: 999px; overflow: hidden; }
+  .pfill { display: block; height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .pfill.low  { background: var(--low); }
+  .pfill.mid  { background: var(--mid); }
+  .pfill.high { background: var(--high); }
+  .pval { width: 54px; flex: none; text-align: right; font-family: var(--mono); font-size: 12px; }
+  .pval.low { color: var(--low); } .pval.mid { color: var(--mid); } .pval.high { color: var(--high); }
+  .pnote { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
+
+  /* 成分股表 */
+  .cons-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cons-head b { font-size: 13.5px; }
+  .cons-head .sub2 { font-size: 11.5px; color: var(--dim); }
+  .cons-head .more { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+  .ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ctable th {
+    text-align: left; font-weight: 500; font-size: 11.5px; color: var(--dim);
+    padding: 7px 10px; border-bottom: 1px solid var(--border); letter-spacing: .04em;
+  }
+  .ctable td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+  .ctable tbody tr:last-child td { border-bottom: none; }
+  .ctable tbody tr:hover td { background: rgba(76,141,255,.045); }
+  td.rk { width: 34px; font-family: var(--mono); color: var(--dim); }
+  td.cn { font-weight: 600; }
+  td.cp { color: var(--muted); }
+  td.wt { width: 200px; }
+  .wcell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .wbar { width: 100px; height: 6px; background: #1a2330; border-radius: 999px; overflow: hidden; flex: none; }
+  .wbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #35549c, var(--accent)); }
+  td.wt span { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; }
+  .cempty { padding: 16px 10px; font-size: 12.5px; color: var(--dim); }
+
+  /* 页脚图例 */
+  .foot {
+    margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border);
+    color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* 响应式 */
+  @media (max-width: 1020px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat-cell.monthly { grid-column: 1 / -1; order: -1; }
+    td.wt { width: 150px; }
+    .wbar { width: 64px; }
+  }
+  @media (max-width: 620px) {
+    .stats { grid-template-columns: 1fr; }
+    .vbadge { margin-left: 0; }
+    td.wt { width: auto; }
+  }
+</style>
+<style data-trae-edit-ui="true" id="trae-previewer-tools-styles">:root {
+  --trae-layer-image-download: 89990;
+  --trae-layer-browser-inspect-overlay: 90000;
+  --trae-layer-browser-inspect-highlight: 90010;
+  --trae-layer-browser-inspect-action: 90020;
+  --trae-layer-text-selection-action: 90030;
+  --trae-layer-edit-tooltip: 100095;
+}
+:root,
+[data-trae-theme='dark'] {
+  --trae-bg-base-default: #171717;
+  --trae-bg-menu: #222427;
+  --trae-bg-overlay-l1: rgba(255, 255, 255, 0.04);
+  --trae-bg-overlay-l2: rgba(255, 255, 255, 0.08);
+  --trae-bg-overlay-l3: rgba(255, 255, 255, 0.12);
+  --trae-bg-overlay-l4: rgba(255, 255, 255, 0.16);
+  --trae-bg-invert: #f5f9fe;
+  --trae-bg-invert-hover: #e8ecf0;
+  --trae-bg-invert-active: #dce0e4;
+  --trae-bg-invert-disabled: rgba(224, 226, 242, 0.12);
+  --bg-bg-brand-disabled: rgba(75, 63, 227, 0.35);
+  --bg-bg-brand-popup: rgba(106, 111, 255, 0.15);
+  --trae-border-l1: #e0e2f217;
+  --trae-border-l2: rgba(255, 255, 255, 0.12);
+  --trae-border-l3: rgba(255, 255, 255, 0.08);
+  --trae-border-neutral-l3: rgba(229, 229, 229, 0.20);
+  --trae-border-brand: #6a6fff;
+  --trae-text-default: #f5f9fe;
+  --trae-text-default-hover: #f5f9fe;
+  --trae-text-default-active: #f5f9fe;
+  --trae-text-secondary: rgba(245, 249, 254, 0.5);
+  --trae-text-tertiary: rgba(245, 249, 254, 0.4);
+  --trae-text-disabled: #666b75;
+  --trae-text-onaccent: #222427;
+  --trae-icon-default: #f5f9fe;
+  --trae-icon-secondary: rgba(245, 249, 254, 0.5);
+  --trae-icon-brand: #6a6fff;
+  --icon-icon-brand: var(--trae-icon-brand);
+  --trae-icon-onaccent: #222427;
+  --trae-status-success: #22c55e;
+  --trae-status-primary: #3b82f6;
+  --trae-status-primary-default: #387bff;
+  --trae-status-primary-surface-l1: rgba(53, 121, 255, 0.18);
+  --trae-status-success-default: #33c192;
+  --trae-status-success-surface-l1: rgba(0, 165, 110, 0.18);
+  --trae-status-error-default: #f65a5a;
+  --trae-status-error-surface-l1: rgba(246, 70, 70, 0.18);
+  --trae-annotation-marker-bg: #4b3fe3;
+  --trae-annotation-marker-text: #ffffff;
+  --trae-annotation-region-border: var(--trae-status-primary-default);
+  --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.32);
+  --trae-panel-shadow: 0px 6px 24px -1px rgba(0, 0, 0, 0.16);
+  --trae-floating-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.2);
+  --trae-shadow-elevation-50: 0 1px 2px -1px rgba(0, 0, 0, 0.45);
+  --text-text-default: var(--trae-text-default);
+  --text-text-onaccent: var(--trae-text-onaccent);
+  --bg-bg-menu: var(--trae-bg-menu);
+  --bg-bg-white: var(--trae-bg-menu);
+  --bg-bg-invert: var(--trae-bg-invert);
+  --bg-bg-invert-disabled: var(--trae-bg-invert-disabled);
+  --bg-bg-overlay-l1: var(--trae-bg-overlay-l1);
+  --bg-bg-overlay-l2: var(--trae-bg-overlay-l2);
+  --bg-bg-overlay-l3: var(--trae-bg-overlay-l3);
+  --border-border-neutral-l1: var(--trae-border-l1);
+  --border-border-brand: var(--trae-border-brand);
+  --border-border-brand-half: rgba(106, 111, 255, 0.4);
+  --status-error-default: var(--trae-status-error-default);
+  --status-error-surface-l1: var(--trae-status-error-surface-l1);
+  --radius-radius-md-12: 12px;
+  --spacers-spacer-0: 0;
+  --spacers-spacer-6: 6px;
+}
+
+[data-trae-theme='light'] {
+  --trae-bg-base-default: #fafafa;
+  --trae-bg-menu: #ffffff;
+  --trae-bg-overlay-l1: rgba(0, 0, 0, 0.04);
+  --trae-bg-overlay-l2: rgba(0, 0, 0, 0.06);
+  --trae-bg-overlay-l3: rgba(0, 0, 0, 0.08);
+  --trae-bg-overlay-l4: rgba(0, 0, 0, 0.12);
+  --trae-bg-invert: #1f2328;
+  --trae-bg-invert-hover: #32383f;
+  --trae-bg-invert-active: #444d56;
+  --trae-bg-invert-disabled: rgba(115, 115, 115, 0.20);
+  --bg-bg-brand-disabled: rgba(75, 63, 227, 0.22);
+  --bg-bg-brand-popup: rgba(170, 183, 255, 0.36);
+  --trae-border-l1: rgba(0, 0, 0, 0.1);
+  --trae-border-l2: rgba(0, 0, 0, 0.12);
+  --trae-border-l3: rgba(0, 0, 0, 0.08);
+  --trae-border-neutral-l3: rgba(115, 115, 115, 0.36);
+  --trae-border-brand: #4b3fe3;
+  --trae-text-default: #1f2328;
+  --trae-text-default-hover: #111214;
+  --trae-text-default-active: #111214;
+  --trae-text-secondary: rgba(31, 35, 40, 0.5);
+  --trae-text-tertiary: rgba(31, 35, 40, 0.4);
+  --trae-text-disabled: #a1a1a1;
+  --trae-text-onaccent: #ffffff;
+  --trae-icon-default: #1f2328;
+  --trae-icon-secondary: rgba(31, 35, 40, 0.5);
+  --trae-icon-brand: #4b3fe3;
+  --icon-icon-brand: var(--trae-icon-brand);
+  --trae-icon-onaccent: #ffffff;
+  --trae-status-success: #22c55e;
+  --trae-status-primary: #3b82f6;
+  --trae-status-primary-default: #2f74ff;
+  --trae-status-primary-surface-l1: rgba(47, 116, 255, 0.12);
+  --trae-status-success-default: #15a877;
+  --trae-status-success-surface-l1: rgba(64, 176, 139, 0.12);
+  --trae-status-error-default: #e8463a;
+  --trae-status-error-surface-l1: rgba(232, 70, 58, 0.12);
+  --trae-annotation-marker-bg: #4b3fe3;
+  --trae-annotation-marker-text: #ffffff;
+  --trae-annotation-region-border: var(--trae-status-primary-default);
+  --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.18);
+  --trae-panel-shadow: 0px 6px 24px -1px rgba(24, 24, 24, 0.06);
+  --trae-floating-shadow: 0px 2px 8px 0px rgba(24, 24, 24, 0.2);
+  --trae-shadow-elevation-50: 0 1px 2px -1px rgba(24, 24, 24, 0.08);
+  --text-text-default: var(--trae-text-default);
+  --text-text-onaccent: var(--trae-text-onaccent);
+  --bg-bg-menu: var(--trae-bg-menu);
+  --bg-bg-white: var(--trae-bg-menu);
+  --bg-bg-invert: var(--trae-bg-invert);
+  --bg-bg-invert-disabled: var(--trae-bg-invert-disabled);
+  --bg-bg-overlay-l1: var(--trae-bg-overlay-l1);
+  --bg-bg-overlay-l2: var(--trae-bg-overlay-l2);
+  --bg-bg-overlay-l3: var(--trae-bg-overlay-l3);
+  --border-border-neutral-l1: var(--trae-border-l1);
+  --border-border-brand: var(--trae-border-brand);
+  --border-border-brand-half: rgba(75, 63, 227, 0.4);
+  --status-error-default: var(--trae-status-error-default);
+  --status-error-surface-l1: var(--trae-status-error-surface-l1);
+  --radius-radius-md-12: 12px;
+  --spacers-spacer-0: 0;
+  --spacers-spacer-6: 6px;
+}
+
+@keyframes trae-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes trae-edit-bar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trae-edit-bar-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes trae-edit-panel-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.trae-edit-mode-active:not(.trae-edit-mode-dragging) body *:not([data-trae-edit-ui]):not([data-trae-edit-ui] *) {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+
+.trae-edit-mode-reorder-hit-test [data-trae-edit-ui]:not(.trae-edit-pointer-shield):not(.trae-edit-panel),
+.trae-edit-mode-reorder-hit-test [data-trae-edit-ui]:not(.trae-edit-pointer-shield):not(.trae-edit-panel) * {
+  pointer-events: none !important;
+}
+
+.trae-browser-inspect-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--trae-layer-browser-inspect-overlay);
+  pointer-events: auto;
+  background: transparent;
+}
+
+.trae-browser-inspect-highlight-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--trae-layer-browser-inspect-highlight);
+  display: none;
+}
+
+.trae-browser-inspect-highlight-tag {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  height: 18px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background-color: var(--trae-status-success-default);
+  color: var(--trae-text-onaccent);
+  font-size: 12px;
+  font-weight: 400;
+  display: none;
+  align-items: center;
+  z-index: var(--trae-layer-browser-inspect-action);
+}
+
+.trae-browser-inspect-highlight-box-show {
+  display: flex;
+}
+
+.trae-browser-inspect-highlight-tag.trae-browser-inspect-highlight-box-show {
+  display: none;
+}
+
+.trae-browser-inspect-select-button.trae-browser-inspect-highlight-box-show {
+  display: block !important;
+}
+
+.trae-browser-inspect-select-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  z-index: var(--trae-layer-browser-inspect-action);
+}
+
+.trae-browser-inspect-select-highlight-box {
+  background: transparent !important;
+}
+
+.trae-browser-inspect-select-highlight-box .trae-browser-inspect-highlight-tag {
+  background-color: var(--trae-status-success-default);
+}
+
+.trae-add-to-chat-card,
+.trae-add-to-chat-card *,
+.trae-add-to-chat-card *::before,
+.trae-add-to-chat-card *::after {
+  box-sizing: border-box !important;
+}
+
+.trae-add-to-chat-card {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block;
+  overflow: hidden !important;
+  background: var(--trae-bg-menu) !important;
+  border: 1px solid var(--trae-border-l1) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--trae-floating-shadow) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  transition:
+    width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.trae-add-to-chat-content {
+  position: relative;
+  width: max-content !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.trae-fade-exit {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.trae-fade-enter {
+  opacity: 1;
+  transition: opacity 0.2s ease-in;
+}
+
+.trae-buttons-view {
+  display: flex !important;
+  align-items: center;
+  width: max-content !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  gap: 6px !important;
+  padding: 4px !important;
+  background: transparent !important;
+}
+
+.trae-add-to-chat-card button {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  font: inherit !important;
+  letter-spacing: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trae-add-to-chat-card .trae-action-button {
+  display: inline-flex !important;
+  align-items: center;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  gap: 4px !important;
+  padding: 4px 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trae-add-to-chat-card .trae-action-button:hover {
+  background: var(--trae-bg-overlay-l2) !important;
+}
+
+.trae-add-to-chat-card .trae-action-button:active {
+  background: var(--trae-bg-overlay-l3) !important;
+}
+
+.trae-add-to-chat-card .trae-action-button:focus-visible {
+  outline: 2px solid var(--trae-status-primary);
+  outline-offset: 1px;
+}
+
+.trae-action-button-icon {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--trae-icon-default);
+  flex-shrink: 0;
+}
+
+.trae-action-button-icon > svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.trae-action-button-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--trae-text-default);
+  white-space: nowrap;
+}
+
+.trae-edit-toolbar-button-active {
+  background: var(--bg-bg-brand-disabled, rgba(75, 63, 227, 0.22)) !important;
+  color: var(--icon-icon-brand, #4b3fe3) !important;
+  font-weight: bold !important;
+}
+
+.trae-edit-toolbar-button-active:hover {
+  background: var(--bg-bg-brand-popup, rgba(170, 183, 255, 0.36)) !important;
+}
+
+.trae-edit-toolbar button[data-action='alignment-dropdown']:hover,
+.trae-edit-toolbar button[data-action='text-align-dropdown']:hover,
+.trae-edit-toolbar button[data-action='font-decrease']:hover,
+.trae-edit-toolbar button[data-action='font-increase']:hover,
+.trae-edit-toolbar button[data-action^='align-']:hover {
+  border-radius: 8px;
+  background: var(--bg-bg-overlay-l1, rgba(115, 115, 115, 0.08)) !important;
+}
+
+.trae-edit-toolbar button[data-action='alignment-dropdown']:active,
+.trae-edit-toolbar button[data-action='text-align-dropdown']:active,
+.trae-edit-toolbar button[data-action='font-decrease']:active,
+.trae-edit-toolbar button[data-action='font-increase']:active,
+.trae-edit-toolbar button[data-action^='align-']:active {
+  border-radius: 8px;
+  background: var(--bg-bg-overlay-l2, rgba(115, 115, 115, 0.12)) !important;
+}
+
+.trae-comment-input {
+  background: transparent;
+  color: var(--trae-text-default);
+  caret-color: var(--trae-text-default);
+}
+
+.trae-comment-input::placeholder {
+  color: var(--trae-text-tertiary);
+}
+
+.trae-edit-panel,
+.trae-edit-panel *,
+.trae-edit-panel *::before,
+.trae-edit-panel *::after {
+  box-sizing: border-box !important;
+}
+
+.trae-edit-panel {
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--trae-bg-menu) !important;
+  border: 1px solid var(--trae-border-l1) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--trae-panel-shadow) !important;
+}
+
+.trae-point-edit-bar {
+  width: max-content !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  gap: 6px !important;
+  background: var(--trae-bg-menu) !important;
+}
+
+.trae-point-edit-actions {
+  width: max-content !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.trae-edit-panel button {
+  margin: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+.trae-point-edit-bar button {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  font: inherit !important;
+  letter-spacing: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trae-point-edit-bar button:not(.trae-edit-toolbar-button-active) {
+  background: transparent !important;
+  color: var(--trae-icon-default) !important;
+}
+
+.trae-point-edit-bar button:not(.trae-edit-toolbar-button-active):hover {
+  background: var(--trae-bg-overlay-l1) !important;
+}
+
+.trae-point-edit-bar button[data-action='font-decrease'],
+.trae-point-edit-bar button[data-action='font-increase'],
+.trae-point-edit-bar button[data-action='bold'],
+.trae-point-edit-bar .trae-btn-replace-image,
+.trae-point-edit-bar .trae-btn-regenerate-image,
+.trae-point-edit-bar .trae-btn-delete-element {
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  padding: 0 !important;
+}
+
+.trae-point-edit-bar button[data-action='alignment-dropdown'],
+.trae-point-edit-bar button[data-action='text-align-dropdown'] {
+  padding: 0 6px 0 8px !important;
+}
+
+.trae-point-edit-bar .trae-btn-ai-edit {
+  padding: 0 6px !important;
+}
+
+.trae-font-size-display {
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.trae-edit-panel svg[width='16'] {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.trae-edit-panel svg[width='12'] {
+  width: 12px !important;
+  height: 12px !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.trae-point-edit-bar,
+.trae-point-comment-input-bar,
+.trae-comment-only-panel {
+  transform-origin: top center;
+  will-change: opacity, transform;
+}
+
+.trae-edit-panel:not(.trae-edit-panel-leave) {
+  pointer-events: auto !important;
+}
+
+.trae-edit-bar-enter {
+  animation: trae-edit-bar-enter var(--transition-normal, 0.18s cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+.trae-edit-bar-leave {
+  pointer-events: none;
+  animation: trae-edit-bar-leave var(--transition-fast, 0.14s ease) both;
+}
+
+.trae-edit-panel-leave {
+  pointer-events: none;
+  animation: trae-edit-panel-leave var(--transition-fast, 0.14s ease) both;
+}
+
+.trae-edit-panel [data-trae-tooltip] {
+  position: relative;
+}
+
+.trae-edit-panel [data-trae-tooltip]::after {
+  content: attr(data-trae-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: var(--trae-layer-edit-tooltip);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--trae-bg-invert, var(--bg-bg-invert));
+  color: var(--trae-text-onaccent, var(--text-text-onaccent));
+  box-shadow: var(--trae-floating-shadow);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.039px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.trae-edit-panel [data-trae-tooltip]::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  z-index: var(--trae-layer-edit-tooltip);
+  width: 8px;
+  height: 4px;
+  background: var(--trae-bg-invert, var(--bg-bg-invert));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.trae-edit-panel [data-trae-tooltip]:hover::after,
+.trae-edit-panel [data-trae-tooltip]:focus-visible::after,
+.trae-edit-panel [data-trae-tooltip]:hover::before,
+.trae-edit-panel [data-trae-tooltip]:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+.trae-edit-panel .trae-comment-btn {
+  justify-content: center;
+  cursor: pointer;
+  font-family: 'SF Pro Text', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  letter-spacing: -0.02em !important;
+  transition: none !important;
+}
+
+.trae-comment-btn:disabled {
+  cursor: not-allowed;
+}
+
+.trae-comment-btn:focus-visible {
+  outline: 2px solid var(--trae-status-primary);
+  outline-offset: 1px;
+}
+
+.trae-comment-btn-primary {
+  background: var(--trae-bg-invert);
+  color: var(--trae-text-onaccent);
+}
+
+.trae-comment-btn-primary:hover:not(:disabled) {
+  background: var(--trae-bg-invert-hover);
+}
+
+.trae-comment-btn-primary:active:not(:disabled) {
+  background: var(--trae-bg-invert-active);
+}
+
+.trae-comment-btn-primary:disabled {
+  background: var(--trae-bg-invert-disabled);
+  color: var(--trae-text-disabled);
+}
+
+.trae-comment-btn-secondary {
+  background: var(--trae-bg-overlay-l2);
+  color: var(--trae-text-default);
+}
+
+.trae-comment-btn-secondary:hover:not(:disabled) {
+  background: var(--trae-bg-overlay-l3);
+}
+
+.trae-comment-btn-secondary:active:not(:disabled) {
+  background: var(--trae-bg-overlay-l4);
+}
+
+.trae-comment-btn-secondary:disabled {
+  background: var(--trae-bg-overlay-l2);
+  color: var(--trae-text-disabled);
+}
+
+.trae-comment-btn-text {
+  background: transparent;
+  color: var(--trae-text-default);
+}
+
+.trae-comment-btn-text:hover:not(:disabled) {
+  border-radius: 8px;
+  background: var(--bg-bg-overlay-l1, var(--trae-bg-overlay-l1));
+  color: var(--trae-text-default-hover);
+}
+
+.trae-comment-btn-text:active:not(:disabled) {
+  border-radius: 8px;
+  background: var(--trae-bg-overlay-l2);
+  color: var(--trae-text-default-active);
+}
+
+.trae-comment-btn-text:disabled {
+  background: transparent;
+  color: var(--trae-text-disabled);
+}
+
+.trae-marking-btn {
+  justify-content: center;
+}
+
+.trae-marking-btn:hover:not(:disabled) {
+  background: var(--trae-bg-overlay-l1) !important;
+}
+
+.trae-marking-btn-active {
+  background: var(--bg-bg-brand-disabled, rgba(75, 63, 227, 0.22)) !important;
+  color: var(--icon-icon-brand, var(--trae-icon-brand)) !important;
+}
+
+.trae-marking-btn-active:hover {
+  background: var(--bg-bg-brand-popup, rgba(170, 183, 255, 0.36)) !important;
+  color: var(--icon-icon-brand, var(--trae-icon-brand)) !important;
+}
+
+.trae-marking-btn:active:not(:disabled) {
+  background: var(--trae-bg-overlay-l2) !important;
+}
+
+.trae-marking-btn:disabled {
+  color: var(--trae-text-disabled) !important;
+  cursor: not-allowed !important;
+}
+
+.trae-action-button-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--trae-icon-secondary);
+  flex-shrink: 0;
+}
+
+.trae-shortcut-container {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.trae-shortcut-container > svg {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.trae-shortcut-key {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 12px;
+  color: var(--trae-icon-secondary);
+}
+
+.trae-add-to-chat-divider {
+  width: 2px;
+  height: 12px;
+  padding: 0 6px;
+  box-sizing: content-box;
+  background-clip: content-box;
+  background-color: var(--trae-border-l2);
+  flex-shrink: 0;
+}
+
+.trae-editor-view {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  padding: 8px;
+  background: transparent;
+}
+
+.trae-editor-text-container {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  background: var(--trae-bg-overlay-l1);
+  border: 1px solid var(--trae-border-l3);
+  border-radius: 4px;
+  gap: 8px;
+}
+
+.trae-editor-textarea {
+  flex: 1;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--trae-text-default);
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+  max-height: 140px;
+}
+
+.trae-editor-textarea::placeholder {
+  color: var(--trae-text-tertiary);
+}
+
+.trae-editor-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.2s ease-out,
+    opacity 0.2s ease-out,
+    margin-top 0.2s ease-out;
+}
+
+.trae-editor-action-bar-visible {
+  max-height: 32px !important;
+  opacity: 1 !important;
+  margin-top: 8px !important;
+}
+
+.trae-add-to-chat-card .trae-editor-cancel-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 0 4px !important;
+  background: var(--trae-bg-overlay-l2) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trae-add-to-chat-card .trae-editor-cancel-button:hover {
+  background: var(--trae-bg-overlay-l3) !important;
+}
+
+.trae-add-to-chat-card .trae-editor-cancel-button:active {
+  background: var(--trae-bg-overlay-l3) !important;
+}
+
+.trae-add-to-chat-card .trae-editor-cancel-button:focus-visible {
+  outline: 2px solid var(--trae-status-primary);
+  outline-offset: 1px;
+}
+
+.trae-editor-cancel-text {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--trae-text-default);
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.trae-add-to-chat-card .trae-editor-submit-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 0 8px !important;
+  background: var(--trae-bg-invert) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trae-add-to-chat-card .trae-editor-submit-button:hover {
+  background: var(--trae-bg-invert-hover) !important;
+}
+
+.trae-add-to-chat-card .trae-editor-submit-button:active {
+  background: var(--trae-bg-invert-active) !important;
+}
+
+.trae-add-to-chat-card .trae-editor-submit-button:focus-visible {
+  outline: 2px solid var(--trae-status-primary);
+  outline-offset: 1px;
+}
+
+.trae-editor-submit-text {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--trae-text-onaccent);
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.trae-editor-submit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  color: var(--trae-icon-onaccent);
+  flex-shrink: 0;
+}
+
+.trae-success-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 32px;
+  white-space: nowrap;
+}
+
+.trae-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--trae-status-success);
+  flex-shrink: 0;
+}
+
+.trae-success-text {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--trae-text-default);
+  user-select: none;
+}
+</style><style data-trae-pptx-captured-css="true">:root { --bg: #0a0e14; --panel: #111823; --panel-2: #0d131c; --border: #1e2836; --border-soft: rgba(30, 40, 54, .6); --text: #d7dde6; --muted: #8a94a3; --dim: #5d6a80; --accent: #4c8dff; --up: #ff5d5d; --down: #35c08e; --low: #2fbf71; --mid: #e5b567; --high: #ef5350; --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; --radius: 14px; --maxw: 1240px; }
+* { box-sizing: border-box; margin: 0px; padding: 0px; }
+html { scroll-behavior: smooth; }
+body { background: radial-gradient(1000px 480px at 90% -10%, rgba(76,141,255,.08), transparent 60%),
+      radial-gradient(800px 420px at -6% 8%, rgba(212,169,79,.06), transparent 55%),
+      var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; padding: 26px 20px 64px; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: var(--maxw); margin: 0px auto; }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+.brand h1 { font-size: 21px; letter-spacing: 0.02em; }
+.brand h1 em { font-style: normal; font-size: 11.5px; color: var(--dim); letter-spacing: 0.18em; text-transform: uppercase; margin-left: 10px; }
+.brand p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 13px; cursor: pointer; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; transition: 0.18s; display: inline-flex; align-items: center; gap: 7px; }
+.tab:hover { color: var(--text); border-color: rgb(44, 58, 77); }
+.tab.active { color: rgb(255, 255, 255); border-color: var(--accent); background: rgba(76, 141, 255, 0.14); }
+.tab .cnt { font-family: var(--mono); font-size: 11px; color: var(--dim); background: rgb(26, 35, 48); border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center; }
+.tab.active .cnt { color: var(--accent); background: rgba(76, 141, 255, 0.16); }
+.notice { border: 1px dashed rgb(42, 56, 80); border-radius: 10px; background: rgba(76, 141, 255, 0.05); color: var(--muted); font-size: 12.5px; padding: 9px 14px; margin: 14px 0px 22px; }
+.notice b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+.section { margin-bottom: 30px; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.sec-head h2 { font-size: 17px; display: flex; align-items: center; gap: 9px; }
+.sec-head h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+.sec-cnt { font-size: 12px; color: var(--dim); }
+.empty { border: 1px dashed var(--border); border-radius: 12px; background: var(--panel-2); padding: 30px; text-align: center; color: var(--dim); font-size: 13px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; transition: border-color 0.2s; animation: 0.35s ease 0s 1 normal both running fadein; }
+.card:hover { border-color: rgb(44, 58, 77); }
+@keyframes fadein { 
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+.idx-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.idx-name { font-size: 16.5px; font-weight: 700; }
+.idx-code { font-family: var(--mono); font-size: 12px; color: var(--muted); background: rgb(26, 35, 48); border-radius: 6px; padding: 2px 8px; }
+.tagchip { font-size: 11px; border-radius: 999px; padding: 1.5px 9px; border: 1px solid var(--border); color: var(--dim); }
+.tagchip.cat { color: rgb(159, 176, 201); border-color: rgb(42, 54, 70); background: rgb(20, 28, 39); }
+.tagchip.mkt { color: rgb(203, 178, 130); border-color: rgb(65, 56, 42); background: rgb(28, 26, 21); }
+.vbadge { margin-left: auto; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3.5px 13px; }
+.vbadge.low { color: var(--low); background: rgba(47, 191, 113, 0.12); border: 1px solid rgba(47, 191, 113, 0.38); }
+.vbadge.mid { color: var(--mid); background: rgba(229, 181, 103, 0.12); border: 1px solid rgba(229, 181, 103, 0.38); }
+.vbadge.high { color: var(--high); background: rgba(239, 83, 80, 0.12); border: 1px solid rgba(239, 83, 80, 0.38); }
+.vbadge.none { color: var(--dim); border: 1px dashed var(--border); }
+.etf-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.strip-label { font-size: 12px; color: var(--dim); flex: 0 0 auto; letter-spacing: 0.04em; }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; background: rgb(22, 32, 44); border: 1px solid rgb(36, 48, 62); border-radius: 999px; padding: 4px 11px; }
+.chip em { font-style: normal; font-size: 11px; border-radius: 4px; padding: 0.5px 6px; }
+.chip.in em { color: rgb(125, 179, 255); background: rgba(76, 141, 255, 0.15); }
+.chip.out em { color: rgb(195, 155, 255); background: rgba(178, 132, 255, 0.15); }
+.chip b { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+.chip.none { color: var(--dim); border-style: dashed; background: transparent; }
+.stats { display: grid; grid-template-columns: 168px minmax(0px, 1fr) 252px; gap: 14px; align-items: stretch; background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.stat-cell { min-width: 0px; }
+.stat-label { font-size: 11.5px; color: var(--dim); margin-bottom: 6px; letter-spacing: 0.04em; }
+.stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+.stat-val.up { color: var(--up); }
+.stat-val.dn { color: var(--down); }
+.stat-val.flat { color: var(--muted); }
+.mchart { display: flex; gap: 5px; align-items: stretch; height: 100%; }
+.mcol { flex: 1 1 0%; min-width: 0px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mval { font-family: var(--mono); font-size: 9.5px; line-height: 1.2; color: var(--dim); white-space: nowrap; }
+.mval.up { color: var(--up); }
+.mval.dn { color: var(--down); }
+.mzone { position: relative; width: 100%; height: 52px; flex: 0 0 auto; }
+.mzone::after { content: ""; position: absolute; left: 0px; right: 0px; top: 50%; height: 1px; background: rgb(36, 48, 67); }
+.mbar { position: absolute; left: 20%; right: 20%; }
+.mbar.up { bottom: 50%; border-radius: 2px 2px 0px 0px; background: linear-gradient(180deg, var(--up), rgba(255,93,93,.4)); }
+.mbar.dn { top: 50%; border-radius: 0px 0px 2px 2px; background: linear-gradient(180deg, rgba(53,192,142,.4), var(--down)); }
+.mlab { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
+.mempty { font-size: 12px; color: var(--dim); align-self: center; }
+.prow { display: flex; align-items: center; gap: 8px; margin: 7px 0px; }
+.plab { width: 58px; flex: 0 0 auto; font-size: 12px; color: var(--muted); }
+.ptrack { flex: 1 1 0%; height: 8px; background: rgb(26, 35, 48); border-radius: 999px; overflow: hidden; }
+.pfill { display: block; height: 100%; border-radius: 999px; transition: width 0.5s; }
+.pfill.low { background: var(--low); }
+.pfill.mid { background: var(--mid); }
+.pfill.high { background: var(--high); }
+.pval { width: 54px; flex: 0 0 auto; text-align: right; font-family: var(--mono); font-size: 12px; }
+.pval.low { color: var(--low); }
+.pval.mid { color: var(--mid); }
+.pval.high { color: var(--high); }
+.pnote { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
+.cons-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.cons-head b { font-size: 13.5px; }
+.cons-head .sub2 { font-size: 11.5px; color: var(--dim); }
+.cons-head .more { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+.ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ctable th { text-align: left; font-weight: 500; font-size: 11.5px; color: var(--dim); padding: 7px 10px; border-bottom: 1px solid var(--border); letter-spacing: 0.04em; }
+.ctable td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+.ctable tbody tr:last-child td { border-bottom: none; }
+.ctable tbody tr:hover td { background: rgba(76, 141, 255, 0.043); }
+td.rk { width: 34px; font-family: var(--mono); color: var(--dim); }
+td.cn { font-weight: 600; }
+td.cp { color: var(--muted); }
+td.wt { width: 200px; }
+.wcell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.wbar { width: 100px; height: 6px; background: rgb(26, 35, 48); border-radius: 999px; overflow: hidden; flex: 0 0 auto; }
+.wbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #35549c, var(--accent)); }
+td.wt span { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; }
+.cempty { padding: 16px 10px; font-size: 12.5px; color: var(--dim); }
+.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 1020px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat-cell.monthly { grid-column: 1 / -1; order: -1; }
+  td.wt { width: 150px; }
+  .wbar { width: 64px; }
+}
+@media (max-width: 620px) {
+  .stats { grid-template-columns: 1fr; }
+  .vbadge { margin-left: 0px; }
+  td.wt { width: auto; }
+}
+:root { --trae-layer-image-download: 89990; --trae-layer-browser-inspect-overlay: 90000; --trae-layer-browser-inspect-highlight: 90010; --trae-layer-browser-inspect-action: 90020; --trae-layer-text-selection-action: 90030; --trae-layer-edit-tooltip: 100095; }
+:root, [data-trae-theme="dark"] { --trae-bg-base-default: #171717; --trae-bg-menu: #222427; --trae-bg-overlay-l1: rgba(255, 255, 255, 0.04); --trae-bg-overlay-l2: rgba(255, 255, 255, 0.08); --trae-bg-overlay-l3: rgba(255, 255, 255, 0.12); --trae-bg-overlay-l4: rgba(255, 255, 255, 0.16); --trae-bg-invert: #f5f9fe; --trae-bg-invert-hover: #e8ecf0; --trae-bg-invert-active: #dce0e4; --trae-bg-invert-disabled: rgba(224, 226, 242, 0.12); --bg-bg-brand-disabled: rgba(75, 63, 227, 0.35); --bg-bg-brand-popup: rgba(106, 111, 255, 0.15); --trae-border-l1: #e0e2f217; --trae-border-l2: rgba(255, 255, 255, 0.12); --trae-border-l3: rgba(255, 255, 255, 0.08); --trae-border-neutral-l3: rgba(229, 229, 229, 0.20); --trae-border-brand: #6a6fff; --trae-text-default: #f5f9fe; --trae-text-default-hover: #f5f9fe; --trae-text-default-active: #f5f9fe; --trae-text-secondary: rgba(245, 249, 254, 0.5); --trae-text-tertiary: rgba(245, 249, 254, 0.4); --trae-text-disabled: #666b75; --trae-text-onaccent: #222427; --trae-icon-default: #f5f9fe; --trae-icon-secondary: rgba(245, 249, 254, 0.5); --trae-icon-brand: #6a6fff; --icon-icon-brand: var(--trae-icon-brand); --trae-icon-onaccent: #222427; --trae-status-success: #22c55e; --trae-status-primary: #3b82f6; --trae-status-primary-default: #387bff; --trae-status-primary-surface-l1: rgba(53, 121, 255, 0.18); --trae-status-success-default: #33c192; --trae-status-success-surface-l1: rgba(0, 165, 110, 0.18); --trae-status-error-default: #f65a5a; --trae-status-error-surface-l1: rgba(246, 70, 70, 0.18); --trae-annotation-marker-bg: #4b3fe3; --trae-annotation-marker-text: #ffffff; --trae-annotation-region-border: var(--trae-status-primary-default); --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.32); --trae-panel-shadow: 0px 6px 24px -1px rgba(0, 0, 0, 0.16); --trae-floating-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.2); --trae-shadow-elevation-50: 0 1px 2px -1px rgba(0, 0, 0, 0.45); --text-text-default: var(--trae-text-default); --text-text-onaccent: var(--trae-text-onaccent); --bg-bg-menu: var(--trae-bg-menu); --bg-bg-white: var(--trae-bg-menu); --bg-bg-invert: var(--trae-bg-invert); --bg-bg-invert-disabled: var(--trae-bg-invert-disabled); --bg-bg-overlay-l1: var(--trae-bg-overlay-l1); --bg-bg-overlay-l2: var(--trae-bg-overlay-l2); --bg-bg-overlay-l3: var(--trae-bg-overlay-l3); --border-border-neutral-l1: var(--trae-border-l1); --border-border-brand: var(--trae-border-brand); --border-border-brand-half: rgba(106, 111, 255, 0.4); --status-error-default: var(--trae-status-error-default); --status-error-surface-l1: var(--trae-status-error-surface-l1); --radius-radius-md-12: 12px; --spacers-spacer-0: 0; --spacers-spacer-6: 6px; }
+[data-trae-theme="light"] { --trae-bg-base-default: #fafafa; --trae-bg-menu: #ffffff; --trae-bg-overlay-l1: rgba(0, 0, 0, 0.04); --trae-bg-overlay-l2: rgba(0, 0, 0, 0.06); --trae-bg-overlay-l3: rgba(0, 0, 0, 0.08); --trae-bg-overlay-l4: rgba(0, 0, 0, 0.12); --trae-bg-invert: #1f2328; --trae-bg-invert-hover: #32383f; --trae-bg-invert-active: #444d56; --trae-bg-invert-disabled: rgba(115, 115, 115, 0.20); --bg-bg-brand-disabled: rgba(75, 63, 227, 0.22); --bg-bg-brand-popup: rgba(170, 183, 255, 0.36); --trae-border-l1: rgba(0, 0, 0, 0.1); --trae-border-l2: rgba(0, 0, 0, 0.12); --trae-border-l3: rgba(0, 0, 0, 0.08); --trae-border-neutral-l3: rgba(115, 115, 115, 0.36); --trae-border-brand: #4b3fe3; --trae-text-default: #1f2328; --trae-text-default-hover: #111214; --trae-text-default-active: #111214; --trae-text-secondary: rgba(31, 35, 40, 0.5); --trae-text-tertiary: rgba(31, 35, 40, 0.4); --trae-text-disabled: #a1a1a1; --trae-text-onaccent: #ffffff; --trae-icon-default: #1f2328; --trae-icon-secondary: rgba(31, 35, 40, 0.5); --trae-icon-brand: #4b3fe3; --icon-icon-brand: var(--trae-icon-brand); --trae-icon-onaccent: #ffffff; --trae-status-success: #22c55e; --trae-status-primary: #3b82f6; --trae-status-primary-default: #2f74ff; --trae-status-primary-surface-l1: rgba(47, 116, 255, 0.12); --trae-status-success-default: #15a877; --trae-status-success-surface-l1: rgba(64, 176, 139, 0.12); --trae-status-error-default: #e8463a; --trae-status-error-surface-l1: rgba(232, 70, 58, 0.12); --trae-annotation-marker-bg: #4b3fe3; --trae-annotation-marker-text: #ffffff; --trae-annotation-region-border: var(--trae-status-primary-default); --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.18); --trae-panel-shadow: 0px 6px 24px -1px rgba(24, 24, 24, 0.06); --trae-floating-shadow: 0px 2px 8px 0px rgba(24, 24, 24, 0.2); --trae-shadow-elevation-50: 0 1px 2px -1px rgba(24, 24, 24, 0.08); --text-text-default: var(--trae-text-default); --text-text-onaccent: var(--trae-text-onaccent); --bg-bg-menu: var(--trae-bg-menu); --bg-bg-white: var(--trae-bg-menu); --bg-bg-invert: var(--trae-bg-invert); --bg-bg-invert-disabled: var(--trae-bg-invert-disabled); --bg-bg-overlay-l1: var(--trae-bg-overlay-l1); --bg-bg-overlay-l2: var(--trae-bg-overlay-l2); --bg-bg-overlay-l3: var(--trae-bg-overlay-l3); --border-border-neutral-l1: var(--trae-border-l1); --border-border-brand: var(--trae-border-brand); --border-border-brand-half: rgba(75, 63, 227, 0.4); --status-error-default: var(--trae-status-error-default); --status-error-surface-l1: var(--trae-status-error-surface-l1); --radius-radius-md-12: 12px; --spacers-spacer-0: 0; --spacers-spacer-6: 6px; }
+@keyframes trae-spin { 
+  100% { transform: rotate(360deg); }
+}
+@keyframes trae-edit-bar-enter { 
+  0% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+@keyframes trae-edit-bar-leave { 
+  0% { opacity: 1; transform: translateY(0px) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+@keyframes trae-edit-panel-leave { 
+  0% { opacity: 1; transform: translateY(0px) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.trae-edit-mode-active:not(.trae-edit-mode-dragging) body :not([data-trae-edit-ui]):not([data-trae-edit-ui] *) { transition: none !important; animation-play-state: paused !important; }
+.trae-edit-mode-reorder-hit-test [data-trae-edit-ui]:not(.trae-edit-pointer-shield):not(.trae-edit-panel), .trae-edit-mode-reorder-hit-test [data-trae-edit-ui]:not(.trae-edit-pointer-shield):not(.trae-edit-panel) * { pointer-events: none !important; }
+.trae-browser-inspect-overlay { position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; z-index: var(--trae-layer-browser-inspect-overlay); pointer-events: auto; background: transparent; }
+.trae-browser-inspect-highlight-box { position: absolute; top: 0px; left: 0px; z-index: var(--trae-layer-browser-inspect-highlight); display: none; }
+.trae-browser-inspect-highlight-tag { position: absolute; left: 0px; top: 0px; height: 18px; padding: 0px 6px; box-sizing: border-box; border-radius: 4px; background-color: var(--trae-status-success-default); color: var(--trae-text-onaccent); font-size: 12px; font-weight: 400; display: none; align-items: center; z-index: var(--trae-layer-browser-inspect-action); }
+.trae-browser-inspect-highlight-box-show { display: flex; }
+.trae-browser-inspect-highlight-tag.trae-browser-inspect-highlight-box-show { display: none; }
+.trae-browser-inspect-select-button.trae-browser-inspect-highlight-box-show { display: block !important; }
+.trae-browser-inspect-select-button { position: absolute; top: 0px; left: 0px; display: none; z-index: var(--trae-layer-browser-inspect-action); }
+.trae-browser-inspect-select-highlight-box { background: transparent !important; }
+.trae-browser-inspect-select-highlight-box .trae-browser-inspect-highlight-tag { background-color: var(--trae-status-success-default); }
+.trae-add-to-chat-card, .trae-add-to-chat-card *, .trae-add-to-chat-card ::before, .trae-add-to-chat-card ::after { box-sizing: border-box !important; }
+.trae-add-to-chat-card { display: block; transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), height 0.25s cubic-bezier(0.4, 0, 0.2, 1); width: auto !important; min-width: 0px !important; max-width: none !important; height: auto !important; min-height: 0px !important; max-height: none !important; margin: 0px !important; padding: 0px !important; overflow: hidden !important; background: var(--trae-bg-menu) !important; border: 1px solid var(--trae-border-l1) !important; border-radius: 8px !important; box-shadow: var(--trae-floating-shadow) !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.trae-add-to-chat-content { position: relative; width: max-content !important; min-width: 0px !important; height: auto !important; min-height: 0px !important; margin: 0px !important; padding: 0px !important; }
+.trae-fade-exit { opacity: 0; transition: opacity 0.15s ease-out; }
+.trae-fade-enter { opacity: 1; transition: opacity 0.2s ease-in; }
+.trae-buttons-view { align-items: center; display: flex !important; width: max-content !important; min-width: 0px !important; height: auto !important; min-height: 0px !important; margin: 0px !important; gap: 6px !important; padding: 4px !important; background: transparent !important; }
+.trae-add-to-chat-card button { width: auto !important; min-width: 0px !important; max-width: none !important; height: auto !important; min-height: 0px !important; max-height: none !important; margin: 0px !important; box-shadow: none !important; font: inherit !important; letter-spacing: 0px !important; appearance: none !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+.trae-add-to-chat-card .trae-action-button { align-items: center; cursor: pointer; display: inline-flex !important; height: 24px !important; min-height: 24px !important; max-height: 24px !important; gap: 4px !important; padding: 4px 8px !important; background: transparent !important; border: none !important; border-radius: 4px !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+.trae-add-to-chat-card .trae-action-button:hover { background: var(--trae-bg-overlay-l2) !important; }
+.trae-add-to-chat-card .trae-action-button:active { background: var(--trae-bg-overlay-l3) !important; }
+.trae-add-to-chat-card .trae-action-button:focus-visible { outline: 2px solid var(--trae-status-primary); outline-offset: 1px; }
+.trae-action-button-icon { align-items: center; justify-content: center; color: var(--trae-icon-default); flex-shrink: 0; display: flex !important; width: 16px !important; min-width: 16px !important; max-width: 16px !important; height: 16px !important; min-height: 16px !important; max-height: 16px !important; margin: 0px !important; padding: 0px !important; }
+.trae-action-button-icon > svg { display: block !important; width: 16px !important; height: 16px !important; max-width: none !important; max-height: none !important; }
+.trae-action-button-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--trae-text-default); white-space: nowrap; margin: 0px !important; padding: 0px !important; }
+.trae-edit-toolbar-button-active { background: var(--bg-bg-brand-disabled, rgba(75, 63, 227, 0.22)) !important; color: var(--icon-icon-brand, #4b3fe3) !important; font-weight: bold !important; }
+.trae-edit-toolbar-button-active:hover { background: var(--bg-bg-brand-popup, rgba(170, 183, 255, 0.36)) !important; }
+.trae-edit-toolbar button[data-action="alignment-dropdown"]:hover, .trae-edit-toolbar button[data-action="text-align-dropdown"]:hover, .trae-edit-toolbar button[data-action="font-decrease"]:hover, .trae-edit-toolbar button[data-action="font-increase"]:hover, .trae-edit-toolbar button[data-action^="align-"]:hover { border-radius: 8px; background: var(--bg-bg-overlay-l1, rgba(115, 115, 115, 0.08)) !important; }
+.trae-edit-toolbar button[data-action="alignment-dropdown"]:active, .trae-edit-toolbar button[data-action="text-align-dropdown"]:active, .trae-edit-toolbar button[data-action="font-decrease"]:active, .trae-edit-toolbar button[data-action="font-increase"]:active, .trae-edit-toolbar button[data-action^="align-"]:active { border-radius: 8px; background: var(--bg-bg-overlay-l2, rgba(115, 115, 115, 0.12)) !important; }
+.trae-comment-input { background: transparent; color: var(--trae-text-default); caret-color: var(--trae-text-default); }
+.trae-comment-input::placeholder { color: var(--trae-text-tertiary); }
+.trae-edit-panel, .trae-edit-panel *, .trae-edit-panel ::before, .trae-edit-panel ::after { box-sizing: border-box !important; }
+.trae-edit-panel { min-width: 0px !important; max-width: none !important; min-height: 0px !important; max-height: none !important; margin: 0px !important; padding: 0px !important; background: var(--trae-bg-menu) !important; border: 1px solid var(--trae-border-l1) !important; border-radius: 12px !important; box-shadow: var(--trae-panel-shadow) !important; }
+.trae-point-edit-bar { width: max-content !important; min-width: 0px !important; height: auto !important; min-height: 0px !important; margin: 0px !important; padding: 8px !important; gap: 6px !important; background: var(--trae-bg-menu) !important; }
+.trae-point-edit-actions { width: max-content !important; min-width: 0px !important; min-height: 0px !important; margin: 0px !important; padding: 0px !important; }
+.trae-edit-panel button { margin: 0px !important; box-shadow: none !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; appearance: none !important; }
+.trae-point-edit-bar button { width: auto !important; min-width: 0px !important; max-width: none !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; margin: 0px !important; box-shadow: none !important; font: inherit !important; letter-spacing: 0px !important; appearance: none !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+.trae-point-edit-bar button:not(.trae-edit-toolbar-button-active) { background: transparent !important; color: var(--trae-icon-default) !important; }
+.trae-point-edit-bar button:not(.trae-edit-toolbar-button-active):hover { background: var(--trae-bg-overlay-l1) !important; }
+.trae-point-edit-bar button[data-action="font-decrease"], .trae-point-edit-bar button[data-action="font-increase"], .trae-point-edit-bar button[data-action="bold"], .trae-point-edit-bar .trae-btn-replace-image, .trae-point-edit-bar .trae-btn-regenerate-image, .trae-point-edit-bar .trae-btn-delete-element { width: 28px !important; min-width: 28px !important; max-width: 28px !important; padding: 0px !important; }
+.trae-point-edit-bar button[data-action="alignment-dropdown"], .trae-point-edit-bar button[data-action="text-align-dropdown"] { padding: 0px 6px 0px 8px !important; }
+.trae-point-edit-bar .trae-btn-ai-edit { padding: 0px 6px !important; }
+.trae-font-size-display { width: 32px !important; min-width: 32px !important; max-width: 32px !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; margin: 0px !important; padding: 0px !important; }
+.trae-edit-panel svg[width="16"] { width: 16px !important; height: 16px !important; max-width: none !important; max-height: none !important; }
+.trae-edit-panel svg[width="12"] { width: 12px !important; height: 12px !important; max-width: none !important; max-height: none !important; }
+.trae-point-edit-bar, .trae-point-comment-input-bar, .trae-comment-only-panel { transform-origin: center top; will-change: opacity, transform; }
+.trae-edit-panel:not(.trae-edit-panel-leave) { pointer-events: auto !important; }
+.trae-edit-bar-enter { animation: trae-edit-bar-enter var(--transition-normal, 0.18s cubic-bezier(0.2, 0, 0, 1)) both; }
+.trae-edit-bar-leave { pointer-events: none; animation: trae-edit-bar-leave var(--transition-fast, 0.14s ease) both; }
+.trae-edit-panel-leave { pointer-events: none; animation: trae-edit-panel-leave var(--transition-fast, 0.14s ease) both; }
+.trae-edit-panel [data-trae-tooltip] { position: relative; }
+.trae-edit-panel [data-trae-tooltip]::after { content: attr(data-trae-tooltip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: var(--trae-layer-edit-tooltip); padding: 6px 10px; border-radius: 6px; background: var(--trae-bg-invert, var(--bg-bg-invert)); color: var(--trae-text-onaccent, var(--text-text-onaccent)); box-shadow: var(--trae-floating-shadow); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; font-size: 11px; font-weight: 500; line-height: 16px; letter-spacing: 0.039px; white-space: nowrap; pointer-events: none; box-sizing: border-box; opacity: 0; transform: translateX(-50%); visibility: hidden; }
+.trae-edit-panel [data-trae-tooltip]::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 5px); z-index: var(--trae-layer-edit-tooltip); width: 8px; height: 4px; background: var(--trae-bg-invert, var(--bg-bg-invert)); clip-path: polygon(0px 0px, 100% 0px, 50% 100%); transform: translateX(-50%); pointer-events: none; opacity: 0; visibility: hidden; }
+.trae-edit-panel [data-trae-tooltip]:hover::after, .trae-edit-panel [data-trae-tooltip]:focus-visible::after, .trae-edit-panel [data-trae-tooltip]:hover::before, .trae-edit-panel [data-trae-tooltip]:focus-visible::before { opacity: 1; visibility: visible; }
+.trae-edit-panel .trae-comment-btn { justify-content: center; cursor: pointer; font-family: "SF Pro Text", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif !important; font-size: 14px !important; font-weight: 400 !important; line-height: 20px !important; letter-spacing: -0.02em !important; transition: none !important; }
+.trae-comment-btn:disabled { cursor: not-allowed; }
+.trae-comment-btn:focus-visible { outline: 2px solid var(--trae-status-primary); outline-offset: 1px; }
+.trae-comment-btn-primary { background: var(--trae-bg-invert); color: var(--trae-text-onaccent); }
+.trae-comment-btn-primary:hover:not(:disabled) { background: var(--trae-bg-invert-hover); }
+.trae-comment-btn-primary:active:not(:disabled) { background: var(--trae-bg-invert-active); }
+.trae-comment-btn-primary:disabled { background: var(--trae-bg-invert-disabled); color: var(--trae-text-disabled); }
+.trae-comment-btn-secondary { background: var(--trae-bg-overlay-l2); color: var(--trae-text-default); }
+.trae-comment-btn-secondary:hover:not(:disabled) { background: var(--trae-bg-overlay-l3); }
+.trae-comment-btn-secondary:active:not(:disabled) { background: var(--trae-bg-overlay-l4); }
+.trae-comment-btn-secondary:disabled { background: var(--trae-bg-overlay-l2); color: var(--trae-text-disabled); }
+.trae-comment-btn-text { background: transparent; color: var(--trae-text-default); }
+.trae-comment-btn-text:hover:not(:disabled) { border-radius: 8px; background: var(--bg-bg-overlay-l1, var(--trae-bg-overlay-l1)); color: var(--trae-text-default-hover); }
+.trae-comment-btn-text:active:not(:disabled) { border-radius: 8px; background: var(--trae-bg-overlay-l2); color: var(--trae-text-default-active); }
+.trae-comment-btn-text:disabled { background: transparent; color: var(--trae-text-disabled); }
+.trae-marking-btn { justify-content: center; }
+.trae-marking-btn:hover:not(:disabled) { background: var(--trae-bg-overlay-l1) !important; }
+.trae-marking-btn-active { background: var(--bg-bg-brand-disabled, rgba(75, 63, 227, 0.22)) !important; color: var(--icon-icon-brand, var(--trae-icon-brand)) !important; }
+.trae-marking-btn-active:hover { background: var(--bg-bg-brand-popup, rgba(170, 183, 255, 0.36)) !important; color: var(--icon-icon-brand, var(--trae-icon-brand)) !important; }
+.trae-marking-btn:active:not(:disabled) { background: var(--trae-bg-overlay-l2) !important; }
+.trae-marking-btn:disabled { color: var(--trae-text-disabled) !important; cursor: not-allowed !important; }
+.trae-action-button-shortcut { display: flex; align-items: center; gap: 2px; color: var(--trae-icon-secondary); flex-shrink: 0; }
+.trae-shortcut-container { display: flex; align-items: center; gap: 2px; }
+.trae-shortcut-container > svg { display: block !important; width: 12px !important; height: 12px !important; max-width: none !important; max-height: none !important; }
+.trae-shortcut-key { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 500; line-height: 12px; color: var(--trae-icon-secondary); }
+.trae-add-to-chat-divider { width: 2px; height: 12px; padding: 0px 6px; box-sizing: content-box; background-clip: content-box; background-color: var(--trae-border-l2); flex-shrink: 0; }
+.trae-editor-view { display: flex; flex-direction: column; width: 320px; padding: 8px; background: transparent; }
+.trae-editor-text-container { display: flex; align-items: center; padding: 8px; background: var(--trae-bg-overlay-l1); border: 1px solid var(--trae-border-l3); border-radius: 4px; gap: 8px; }
+.trae-editor-textarea { flex: 1 1 0%; padding: 0px 2px; border: none; background: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 400; line-height: 20px; color: var(--trae-text-default); resize: none; outline: none; overflow-y: auto; max-height: 140px; }
+.trae-editor-textarea::placeholder { color: var(--trae-text-tertiary); }
+.trae-editor-action-bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; max-height: 0px; opacity: 0; overflow: hidden; transition: max-height 0.2s ease-out, opacity 0.2s ease-out, margin-top 0.2s ease-out; }
+.trae-editor-action-bar-visible { max-height: 32px !important; opacity: 1 !important; margin-top: 8px !important; }
+.trae-add-to-chat-card .trae-editor-cancel-button { align-items: center; justify-content: center; cursor: pointer; display: flex !important; width: auto !important; height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 0px 4px !important; background: var(--trae-bg-overlay-l2) !important; border: none !important; border-radius: 4px !important; box-shadow: none !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+.trae-add-to-chat-card .trae-editor-cancel-button:hover { background: var(--trae-bg-overlay-l3) !important; }
+.trae-add-to-chat-card .trae-editor-cancel-button:active { background: var(--trae-bg-overlay-l3) !important; }
+.trae-add-to-chat-card .trae-editor-cancel-button:focus-visible { outline: 2px solid var(--trae-status-primary); outline-offset: 1px; }
+.trae-editor-cancel-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--trae-text-default); white-space: nowrap; padding: 0px 4px; }
+.trae-add-to-chat-card .trae-editor-submit-button { align-items: center; justify-content: center; cursor: pointer; display: flex !important; width: auto !important; height: 24px !important; min-height: 24px !important; max-height: 24px !important; padding: 0px 8px !important; background: var(--trae-bg-invert) !important; border: none !important; border-radius: 4px !important; box-shadow: none !important; transform: none !important; transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+.trae-add-to-chat-card .trae-editor-submit-button:hover { background: var(--trae-bg-invert-hover) !important; }
+.trae-add-to-chat-card .trae-editor-submit-button:active { background: var(--trae-bg-invert-active) !important; }
+.trae-add-to-chat-card .trae-editor-submit-button:focus-visible { outline: 2px solid var(--trae-status-primary); outline-offset: 1px; }
+.trae-editor-submit-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--trae-text-onaccent); white-space: nowrap; padding: 0px 4px; }
+.trae-editor-submit-icon { display: flex; align-items: center; justify-content: center; width: 12px; height: 12px; color: var(--trae-icon-onaccent); flex-shrink: 0; }
+.trae-success-view { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0px 12px; height: 32px; white-space: nowrap; }
+.trae-success-icon { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: var(--trae-status-success); flex-shrink: 0; }
+.trae-success-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 400; line-height: 18px; color: var(--trae-text-default); user-select: none; }</style></head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>指数数据看板<em>Index Data Window</em></h1>
+      <p>成分股 · ETF/基金 · 月度涨跌 · 分位数与估值评价</p>
+    </div>
+    <nav class="tabs" id="tabs"><button class="tab active" data-key="all">全部<span class="cnt">32</span></button><button class="tab" data-key="A股指数">A股指数<span class="cnt">17</span></button><button class="tab" data-key="港股">港股<span class="cnt">6</span></button><button class="tab" data-key="美股">美股<span class="cnt">4</span></button><button class="tab" data-key="其他国外指数">其他国外指数<span class="cnt">5</span></button></nav>
+  </header>
+
+  <div class="notice">已录入 <b>32</b> 个指数：A股指数 17 · 港股 6 · 美股 4 · 其他国外指数 5。ETF/基金、月度涨跌幅、5年/10年分位数、成分股占比与估值评价为数据位，待数据填入后自动渲染（估值评价按 10 年分位自动判定：≤30 低估 / ≥70 高估，也可手动指定）。</div>
+
+  <main id="main"><section class="section" data-key="A股指数"><div class="sec-head"><h2>A股指数</h2><span class="sec-cnt">17 个指数</span></div><div class="cards"><article class="card"><div class="idx-head"><span class="idx-name">上证指数</span><span class="idx-code">000001.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">综合</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">沪深300</span><span class="idx-code">000300.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证500</span><span class="idx-code">000905.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证1000</span><span class="idx-code">000852.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证2000</span><span class="idx-code">932000.CSI</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证A500</span><span class="idx-code">000510.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证A50</span><span class="idx-code">930050.CSI</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">上证50</span><span class="idx-code">000016.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">科创50</span><span class="idx-code">000688.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">科创/创业板</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">科创综指</span><span class="idx-code">000680.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">科创/创业板</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">创业板指</span><span class="idx-code">399006.SZ</span><span class="tagchip">A股指数</span><span class="tagchip cat">科创/创业板</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">创业板50</span><span class="idx-code">399673.SZ</span><span class="tagchip">A股指数</span><span class="tagchip cat">科创/创业板</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">上证红利</span><span class="idx-code">000015.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">红利/低波</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证红利</span><span class="idx-code">000922.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">红利/低波</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">红利低波</span><span class="idx-code">H30269.CSI</span><span class="tagchip">A股指数</span><span class="tagchip cat">红利/低波</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">科创芯片</span><span class="idx-code">000685.SH</span><span class="tagchip">A股指数</span><span class="tagchip cat">行业主题</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证银行</span><span class="idx-code">399986.SZ</span><span class="tagchip">A股指数</span><span class="tagchip cat">行业主题</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article></div></section><section class="section" data-key="港股"><div class="sec-head"><h2>港股</h2><span class="sec-cnt">6 个指数</span></div><div class="cards"><article class="card"><div class="idx-head"><span class="idx-name">恒生指数</span><span class="idx-code">HSI</span><span class="tagchip">港股</span><span class="tagchip cat">核心宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">恒生科技</span><span class="idx-code">HSTECH</span><span class="tagchip">港股</span><span class="tagchip cat">核心宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">中证港股通互联网</span><span class="idx-code">931637.CSI</span><span class="tagchip">港股</span><span class="tagchip cat">科技/互联网</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">恒生港股通红利</span><span class="idx-code">HSSCHKY</span><span class="tagchip">港股</span><span class="tagchip cat">红利/高股息</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">恒生港股通中国央企红利</span><span class="idx-code">HSSCSOY</span><span class="tagchip">港股</span><span class="tagchip cat">红利/高股息</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">恒生生物科技</span><span class="idx-code">HSBIO</span><span class="tagchip">港股</span><span class="tagchip cat">其他主题</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article></div></section><section class="section" data-key="美股"><div class="sec-head"><h2>美股</h2><span class="sec-cnt">4 个指数</span></div><div class="cards"><article class="card"><div class="idx-head"><span class="idx-name">纳斯达克</span><span class="idx-code">IXIC.GI</span><span class="tagchip">美股</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">纳斯达克100</span><span class="idx-code">NDX.GI</span><span class="tagchip">美股</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">标普500</span><span class="idx-code">SPX.GI</span><span class="tagchip">美股</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">道琼斯</span><span class="idx-code">DJI.GI</span><span class="tagchip">美股</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article></div></section><section class="section" data-key="其他国外指数"><div class="sec-head"><h2>其他国外指数</h2><span class="sec-cnt">5 个指数</span></div><div class="cards"><article class="card"><div class="idx-head"><span class="idx-name">KOSPI</span><span class="idx-code">KS11.GI</span><span class="tagchip">其他国外指数</span><span class="tagchip mkt">韩国</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">日经225</span><span class="idx-code">N225.GI</span><span class="tagchip">其他国外指数</span><span class="tagchip mkt">日本</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">富时100</span><span class="idx-code">UKX.GI</span><span class="tagchip">其他国外指数</span><span class="tagchip mkt">英国</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">DAX 40</span><span class="idx-code">GDAXI.GI</span><span class="tagchip">其他国外指数</span><span class="tagchip mkt">德国</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article><article class="card"><div class="idx-head"><span class="idx-name">CAC 40</span><span class="idx-code">FCHI.GI</span><span class="tagchip">其他国外指数</span><span class="tagchip mkt">法国</span><span class="tagchip cat">宽基</span><span class="vbadge none">估值待评</span></div><div class="etf-strip"><span class="strip-label">ETF / 基金</span><span class="chip none">ETF/基金待补充</span></div><div class="stats"><div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div><div class="stat-val flat">—</div><div class="pnote">YTD · 2026年</div></div><div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div><div class="mempty">暂无月度数据</div></div><div class="stat-cell"><div class="stat-label">历史分位数</div><div class="prow"><span class="plab">5年分位</span><div class="ptrack"></div><span class="pval">—</span></div><div class="prow"><span class="plab">10年分位</span><div class="ptrack"></div><span class="pval">—</span></div></div></div><div class="cempty">成分股数据待补充</div></article></div></section></main>
+
+  <footer class="foot">
+    <span><i class="dot" style="background:var(--up)"></i>上涨 / 高估（红）</span>
+    <span><i class="dot" style="background:var(--down)"></i>下跌（绿）</span>
+    <span><i class="dot" style="background:var(--low)"></i>低估（绿）</span>
+    <span><i class="dot" style="background:var(--mid)"></i>估值中间（黄）</span>
+    <span><i class="dot" style="background:var(--accent)"></i>成分股占比条 · 场内/场外基金</span>
+    <span style="margin-left:auto">成分股默认按占比降序，超过 20 只时仅展示前 20 大</span>
+  </footer>
+</div>
+
+<script>
+/* ================================================================
+ *  指数数据配置区 —— 在此处添加 / 修改指数
+ * ================================================================
+ *  分区键固定为四类："A股指数" | "港股" | "美股" | "其他国外指数"
+ *
+ *  每个指数对象的字段：
+ *  name          指数名称（必填）
+ *  code          指数代码（可空）
+ *  category      类别，如 宽基 / 红利/低波 / 行业主题（可空）
+ *  market        所属市场，仅 "其他国外指数" 分区需要，如 韩国 / 日本 / 英国（可空）
+ *  etfs          该指数对应的场内/场外主流 ETF、基金列表（可空数组）
+ *                每项: { type: "场内" | "场外", name: "基金名称", code: "基金代码" }
+ *  ytd           年初至今涨跌幅，百分数，如 6.38 表示 +6.38%（可空）
+ *  monthly       过去12个月每月涨跌幅，按时间从旧到新排列（可空）
+ *                每项: { month: "2025-12", change: -1.5 }  （change 为百分数）
+ *  p5            5年分位数，0~100（可空）
+ *  p10           10年分位数，0~100（可空）
+ *  valuation     估值评价："低估" | "中间" | "高估"（可省略；
+ *                省略时按 p10 分位自动判断：≤30 低估，≥70 高估，其余为中间）
+ *  constituents  成分股列表（可空），自动按占比降序排列，超过20只仅展示前20
+ *                每项: { name: "公司名称", product: "产品/产业信息", weight: 12.8 }
+ * ================================================================ */
+const INDEX_DATA = {
+  "A股指数": [
+    { name: "上证指数",     code: "000001.SH",  category: "综合" },
+    { name: "沪深300",      code: "000300.SH",  category: "宽基" },
+    { name: "中证500",      code: "000905.SH",  category: "宽基" },
+    { name: "中证1000",     code: "000852.SH",  category: "宽基" },
+    { name: "中证2000",     code: "932000.CSI", category: "宽基" },
+    { name: "中证A500",     code: "000510.SH",  category: "宽基" },
+    { name: "中证A50",      code: "930050.CSI", category: "宽基" },
+    { name: "上证50",       code: "000016.SH",  category: "宽基" },
+    { name: "科创50",       code: "000688.SH",  category: "科创/创业板" },
+    { name: "科创综指",     code: "000680.SH",  category: "科创/创业板" },
+    { name: "创业板指",     code: "399006.SZ",  category: "科创/创业板" },
+    { name: "创业板50",     code: "399673.SZ",  category: "科创/创业板" },
+    { name: "上证红利",     code: "000015.SH",  category: "红利/低波" },
+    { name: "中证红利",     code: "000922.SH",  category: "红利/低波" },
+    { name: "红利低波",     code: "H30269.CSI", category: "红利/低波" },
+    { name: "科创芯片",     code: "000685.SH",  category: "行业主题" },
+    { name: "中证银行",     code: "399986.SZ",  category: "行业主题" }
+  ],
+  "港股": [
+    { name: "恒生指数",                     code: "HSI",       category: "核心宽基" },
+    { name: "恒生科技",                     code: "HSTECH",    category: "核心宽基" },
+    { name: "中证港股通互联网",             code: "931637.CSI", category: "科技/互联网" },
+    { name: "恒生港股通红利",               code: "HSSCHKY",   category: "红利/高股息" },
+    { name: "恒生港股通中国央企红利",       code: "HSSCSOY",   category: "红利/高股息" },
+    { name: "恒生生物科技",                 code: "HSBIO",     category: "其他主题" }
+  ],
+  "美股": [
+    { name: "纳斯达克",     code: "IXIC.GI", category: "宽基" },
+    { name: "纳斯达克100",  code: "NDX.GI",  category: "宽基" },
+    { name: "标普500",      code: "SPX.GI",  category: "宽基" },
+    { name: "道琼斯",       code: "DJI.GI",  category: "宽基" }
+  ],
+  "其他国外指数": [
+    { name: "KOSPI",    code: "KS11.GI",  category: "宽基", market: "韩国" },
+    { name: "日经225",  code: "N225.GI",  category: "宽基", market: "日本" },
+    { name: "富时100",  code: "UKX.GI",   category: "宽基", market: "英国" },
+    { name: "DAX 40",   code: "GDAXI.GI", category: "宽基", market: "德国" },
+    { name: "CAC 40",   code: "FCHI.GI",  category: "宽基", market: "法国" }
+  ]
+};
+
+/* ================= 以下为渲染逻辑，通常无需修改 ================= */
+const SECTIONS = ["A股指数", "港股", "美股", "其他国外指数"];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtPct = v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+
+function valuationOf(d) {
+  if (d.valuation) return d.valuation;
+  const p = d.p10 != null ? d.p10 : d.p5;
+  if (p == null) return null;
+  if (p <= 30) return '低估';
+  if (p >= 70) return '高估';
+  return '中间';
+}
+
+function monthLabel(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[2] + '月' : String(m);
+}
+function monthFull(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[1] + '年' + t[2] + '月' : String(m);
+}
+
+function ytdCell(v) {
+  if (v == null) return '<div class="stat-val flat">—</div>';
+  const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'flat');
+  const arrow = v > 0 ? '▲' : (v < 0 ? '▼' : '—');
+  return '<div class="stat-val ' + c + '">' + arrow + ' ' + fmtPct(v) + '</div>';
+}
+
+function monthlyChart(list) {
+  if (!list || !list.length) return '<div class="mempty">暂无月度数据</div>';
+  const data = list.slice(-12);
+  const maxAbs = Math.max.apply(null, data.map(x => Math.abs(x.change || 0)).concat([0.1]));
+  const cols = data.map(x => {
+    const v = Number(x.change) || 0;
+    const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'up');
+    const h = Math.max(Math.abs(v) / maxAbs * 46, 3);
+    return '<div class="mcol" title="' + esc(monthFull(x.month)) + '：' + fmtPct(v) + '">' +
+      '<span class="mval ' + c + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>' +
+      '<div class="mzone"><i class="mbar ' + c + '" style="height:' + h + '%"></i></div>' +
+      '<span class="mlab">' + esc(monthLabel(x.month)) + '</span></div>';
+  }).join('');
+  return '<div class="mchart">' + cols + '</div>';
+}
+
+function pctRow(label, v) {
+  if (v == null) {
+    return '<div class="prow"><span class="plab">' + label + '</span>' +
+      '<div class="ptrack"></div><span class="pval">—</span></div>';
+  }
+  const col = v <= 30 ? 'low' : (v >= 70 ? 'high' : 'mid');
+  const w = Math.min(Math.max(v, 0), 100);
+  return '<div class="prow" title="历史' + label + '分位数：' + v.toFixed(1) + '%">' +
+    '<span class="plab">' + label + '</span>' +
+    '<div class="ptrack"><i class="pfill ' + col + '" style="width:' + w + '%"></i></div>' +
+    '<span class="pval ' + col + '">' + v.toFixed(1) + '%</span></div>';
+}
+
+function etfChips(list) {
+  if (!list || !list.length) return '<span class="chip none">ETF/基金待补充</span>';
+  return list.map(e => {
+    const t = e.type === '场外' ? 'out' : 'in';
+    return '<span class="chip ' + t + '"><em>' + esc(e.type || (t === 'in' ? '场内' : '场外')) + '</em>' +
+      esc(e.name) + (e.code ? '<b>' + esc(e.code) + '</b>' : '') + '</span>';
+  }).join('');
+}
+
+function consTable(list) {
+  if (!list || !list.length) return '<div class="cempty">成分股数据待补充</div>';
+  const sorted = list.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 20);
+  const maxW = sorted[0].weight || 1;
+  const rows = sorted.map((c, i) => {
+    const w = c.weight == null ? null : Number(c.weight);
+    const txt = w == null ? '—' : w.toFixed(2) + '%';
+    const bw = w == null ? 0 : Math.max(w / maxW * 100, 2);
+    return '<tr><td class="rk">' + (i + 1) + '</td>' +
+      '<td class="cn">' + esc(c.name) + '</td>' +
+      '<td class="cp">' + esc(c.product || '—') + '</td>' +
+      '<td class="wt"><div class="wcell"><div class="wbar"><i style="width:' + bw + '%"></i></div>' +
+      '<span>' + txt + '</span></div></td></tr>';
+  }).join('');
+  const more = list.length > 20
+    ? '成分股共 ' + list.length + ' 只，仅展示前 20 大'
+    : '共 ' + list.length + ' 只';
+  return '<div class="cons-head"><b>成分股</b><span class="sub2">按指数占比降序排列</span>' +
+    '<span class="more">' + more + '</span></div>' +
+    '<table class="ctable"><thead><tr><th>#</th><th>公司名称</th><th>产品 / 产业信息</th><th>占比</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+
+function indexCard(d, section) {
+  const val = valuationOf(d);
+  const valCls = { '低估': 'low', '中间': 'mid', '高估': 'high' }[val || ''] || 'none';
+  return '<article class="card">' +
+    '<div class="idx-head">' +
+      '<span class="idx-name">' + esc(d.name) + '</span>' +
+      (d.code ? '<span class="idx-code">' + esc(d.code) + '</span>' : '') +
+      '<span class="tagchip">' + esc(section) + '</span>' +
+      (d.market ? '<span class="tagchip mkt">' + esc(d.market) + '</span>' : '') +
+      (d.category ? '<span class="tagchip cat">' + esc(d.category) + '</span>' : '') +
+      '<span class="vbadge ' + valCls + '">' + (val ? esc(val) : '估值待评') + '</span>' +
+    '</div>' +
+    '<div class="etf-strip"><span class="strip-label">ETF / 基金</span>' + etfChips(d.etfs) + '</div>' +
+    '<div class="stats">' +
+      '<div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div>' + ytdCell(d.ytd) +
+        '<div class="pnote">YTD · ' + new Date().getFullYear() + '年</div></div>' +
+      '<div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div>' + monthlyChart(d.monthly) + '</div>' +
+      '<div class="stat-cell"><div class="stat-label">历史分位数</div>' +
+        pctRow('5年分位', d.p5) + pctRow('10年分位', d.p10) + '</div>' +
+    '</div>' +
+    consTable(d.constituents) +
+    '</article>';
+}
+
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => {
+    const list = INDEX_DATA[s] || [];
+    const cards = list.length
+      ? list.map(d => indexCard(d, s)).join('')
+      : '<div class="empty">该分区暂无指数数据 —— 待在脚本顶部 INDEX_DATA 的「' + s + '」数组中添加</div>';
+    return '<section class="section" data-key="' + esc(s) + '">' +
+      '<div class="sec-head"><h2>' + esc(s) + '</h2><span class="sec-cnt">' + list.length + ' 个指数</span></div>' +
+      '<div class="cards">' + cards + '</div></section>';
+  }).join('');
+}
+
+function buildTabs() {
+  const counts = {};
+  let total = 0;
+  SECTIONS.forEach(s => { counts[s] = (INDEX_DATA[s] || []).length; total += counts[s]; });
+  const tabs = [{ key: 'all', label: '全部', count: total }]
+    .concat(SECTIONS.map(s => ({ key: s, label: s, count: counts[s] })));
+  const el = document.getElementById('tabs');
+  el.innerHTML = tabs.map((t, i) =>
+    '<button class="tab' + (i === 0 ? ' active' : '') + '" data-key="' + esc(t.key) + '">' +
+    esc(t.label) + '<span class="cnt">' + t.count + '</span></button>').join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    el.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+    const key = b.dataset.key;
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = (key === 'all' || sec.dataset.key === key) ? '' : 'none';
+    });
+  });
+}
+
+render();
+buildTabs();
+</script>
+
+
+<div data-trae-edit-ui="true" class="trae-image-download-btn" title="Download image" style="position: fixed; display: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: var(--trae-bg-menu, #222427); border: 1px solid var(--trae-border-l2, rgba(255,255,255,0.12)); box-shadow: var(--trae-floating-shadow, 0px 2px 8px 0px rgba(0,0,0,0.2)); color: var(--trae-icon-default, #f5f9fe); cursor: pointer; z-index: 89990; transition: background 0.15s; pointer-events: auto;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 2v8m0 0L5 7m3 3l3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg></div></body></html>
