@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>指数百科 · 编制方法与成分结构</title>
+<link rel="stylesheet" href="./assets/site.css">
+<style>
+  .gtext { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .gtext b { color: var(--text); font-weight: 600; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kv > div { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 9px 12px; }
+  .kv span { display: block; font-size: 11px; color: var(--dim); letter-spacing: .04em; margin-bottom: 3px; }
+  .kv b { font-size: 13px; font-weight: 600; color: var(--text); }
+  .gcard-table { margin: 12px 0 4px; }
+  .lead { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.8; }
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .compare .card { margin-bottom: 0; }
+  .compare h3 { font-size: 14px; margin-bottom: 10px; }
+  .src-list { list-style: none; font-size: 12.5px; line-height: 2; }
+  .src-list a { color: #7db3ff; text-decoration: none; }
+  .src-list a:hover { text-decoration: underline; }
+  .src-list li::before { content: '·'; color: var(--dim); margin-right: 8px; }
+  ol.tips { padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.9; }
+  ol.tips li::marker { color: var(--accent); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<nav class="sitenav">
+  <a class="sn-brand" href="./index.html"><b>指数数据看板</b><em>Index Data Window</em></a>
+  <div class="sn-links">
+    <a href="./index.html">看板</a>
+    <a href="./guide.html" class="on">指数百科</a>
+    <a href="./valuation.html">估值简报</a>
+    <a href="./daily.html">每日复盘</a>
+  </div>
+  <span class="sn-meta">2026-12 快照</span>
+</nav>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>指数百科<em>Index Handbook</em></h1>
+      <p>A股 · 美股 · 港股主要指数的编制方法、样本结构与风格定位</p>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-key="all">全部</button>
+      <button class="tab" data-key="A股主要指数">A股</button>
+      <button class="tab" data-key="美股主要指数">美股</button>
+      <button class="tab" data-key="港股主要指数">港股</button>
+      <button class="tab" data-key="对比与观察">对比与观察</button>
+    </nav>
+  </header>
+
+  <div class="notice">
+    本文权重与成分股基于 2026 年 12 月初公开资料整理，仅列示代表性成分股与前十大权重。指数权重随行情每日变动，成分股定期调整（中证系列一般每半年、恒生系列每季度检讨、标普道琼斯每季度调整），请以指数公司官网最新公告为准。
+  </div>
+
+  <main>
+
+    <section class="section" data-key="A股主要指数">
+      <div class="sec-head"><h2>A股主要指数</h2><span class="sec-cnt">9 个指数</span></div>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">上证综合指数</span><span class="idx-code">000001</span><span class="tagchip cat">沪市整体</span></div>
+        <div class="kv">
+          <div><span>编制机构</span><b>上海证券交易所</b></div>
+          <div><span>样本范围</span><b>沪市全部 A、B 股</b></div>
+          <div><span>加权方式</span><b>总市值加权</b></div>
+          <div><span>基日 / 基点</span><b>1990-12-19 / 100 点</b></div>
+        </div>
+        <p class="gtext">金融、工业、主要消费、原材料、公用事业占比高，传统蓝筹色彩明显。<b>总市值加权使得大盘股影响极大，且包含大量非自由流通股本</b>，因此与投资者实际收益体验存在偏差。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">上证 50</span><span class="idx-code">000016</span><span class="tagchip cat">沪市大盘蓝筹</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>50 只</b></div>
+          <div><span>选样方法</span><b>沪市规模与流动性最优</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+          <div><span>风格</span><b>大盘价值蓝筹</b></div>
+        </div>
+        <table class="ctable gcard-table">
+          <thead><tr><th>代码</th><th>名称</th><th>中证一级行业</th><th>权重</th></tr></thead>
+          <tbody>
+            <tr><td class="rk">600519</td><td class="cn">贵州茅台</td><td class="cp">主要消费</td><td class="wt"><div class="wcell"><span>10.37%</span></div></td></tr>
+            <tr><td class="rk">601318</td><td class="cn">中国平安</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>6.44%</span></div></td></tr>
+            <tr><td class="rk">600036</td><td class="cn">招商银行</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>5.72%</span></div></td></tr>
+            <tr><td class="rk">601899</td><td class="cn">紫金矿业</td><td class="cp">原材料</td><td class="wt"><div class="wcell"><span>4.35%</span></div></td></tr>
+            <tr><td class="rk">600900</td><td class="cn">长江电力</td><td class="cp">公用事业</td><td class="wt"><div class="wcell"><span>4.18%</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="gtext">金融（银行 / 保险 / 券商）为第一大权重，其次主要消费（白酒）、原材料（有色）、公用事业、能源，常被视为“核心资产”代表。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">沪深 300</span><span class="idx-code">000300</span><span class="tagchip cat">沪深大盘核心</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>300 只</b></div>
+          <div><span>覆盖市值</span><b>沪深市场约六成</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+          <div><span>地位</span><b>IF 期货与基金基准</b></div>
+        </div>
+        <table class="ctable gcard-table">
+          <thead><tr><th>代码</th><th>名称</th><th>中证一级行业</th><th>权重</th></tr></thead>
+          <tbody>
+            <tr><td class="rk">600519</td><td class="cn">贵州茅台</td><td class="cp">主要消费</td><td class="wt"><div class="wcell"><span>4.15%</span></div></td></tr>
+            <tr><td class="rk">601318</td><td class="cn">中国平安</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>2.58%</span></div></td></tr>
+            <tr><td class="rk">300750</td><td class="cn">宁德时代</td><td class="cp">工业</td><td class="wt"><div class="wcell"><span>2.38%</span></div></td></tr>
+            <tr><td class="rk">600036</td><td class="cn">招商银行</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>2.29%</span></div></td></tr>
+            <tr><td class="rk">300308</td><td class="cn">中际旭创</td><td class="cp">通信服务</td><td class="wt"><div class="wcell"><span>2.15%</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="gtext">金融、工业（电力设备 / 机械）、信息技术（半导体、光模块）、主要消费为主要权重板块；<b>近年新能源、AI 算力相关标的权重明显提升</b>。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">中证 A500</span><span class="idx-code">000510</span><span class="tagchip cat">全市场行业均衡</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>500 只</b></div>
+          <div><span>选样方法</span><b>各行业市值与流动性优先</b></div>
+          <div><span>行业覆盖</span><b>35 个中证二级行业</b></div>
+          <div><span>定位</span><b>“中国版标普 500”</b></div>
+        </div>
+        <p class="gtext">前十大权重：贵州茅台约 <b>3.74%</b>、中国平安约 <b>2.33%</b>、宁德时代约 <b>2.15%</b>、招商银行约 <b>2.07%</b>。相比沪深 300，降低了金融、白酒等传统行业集中度，提升了信息技术、工业、医药等新经济行业比重。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">中证 500</span><span class="idx-code">000905</span><span class="tagchip cat">中盘</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>500 只</b></div>
+          <div><span>选样方法</span><b>剔除沪深 300 后市值前 500</b></div>
+          <div><span>集中度</span><b>第一大权重不足 1.5%</b></div>
+          <div><span>风格</span><b>中盘成长 / 周期混合</b></div>
+        </div>
+        <p class="gtext">成分以医药、电子、化工、机械、有色金属为主（如长川科技约 1.24%）。工业、信息技术、医药卫生、原材料占比高，<b>金融占比远低于沪深 300</b>，弹性大于沪深 300。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">中证 1000</span><span class="idx-code">000852</span><span class="tagchip cat">小盘</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>1000 只</b></div>
+          <div><span>选样方法</span><b>剔除沪深 300、中证 500 后市值前 1000</b></div>
+          <div><span>集中度</span><b>单只权重普遍低于 0.6%</b></div>
+          <div><span>风格</span><b>小盘高波动</b></div>
+        </div>
+        <p class="gtext">信息技术（半导体、电子）、原材料（有色）、医药、机械等中小市值成长股集中，代表如云南锗业、有研新材、福晶科技，常用于量化与中小盘风格配置。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">创业板指</span><span class="idx-code">399006</span><span class="tagchip cat">成长创新</span></div>
+        <div class="kv">
+          <div><span>编制机构</span><b>深圳证券交易所</b></div>
+          <div><span>样本数量</span><b>100 只</b></div>
+          <div><span>选样方法</span><b>创业板市值与流动性最优</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+        </div>
+        <p class="gtext">代表成分股：宁德时代、迈瑞医疗、东方财富、汇川技术、阳光电源、温氏股份。工业（电力设备 / 新能源）、医药卫生、信息技术、金融为主，成长属性突出，被称为“中国版纳斯达克”的缩影。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">科创 50</span><span class="idx-code">000688</span><span class="tagchip cat">硬科技</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>50 只</b></div>
+          <div><span>选样方法</span><b>科创板市值与流动性最优</b></div>
+          <div><span>前十大合计</span><b>约 60.14%</b></div>
+          <div><span>基日</span><b>2019-12-31</b></div>
+        </div>
+        <table class="ctable gcard-table">
+          <thead><tr><th>#</th><th>成分股</th><th>方向</th><th>权重</th></tr></thead>
+          <tbody>
+            <tr><td class="rk">1</td><td class="cn">寒武纪</td><td class="cp">AI 芯片</td><td class="wt"><div class="wcell"><span>9.95%</span></div></td></tr>
+            <tr><td class="rk">2</td><td class="cn">中微公司</td><td class="cp">半导体设备</td><td class="wt"><div class="wcell"><span>8.19%</span></div></td></tr>
+            <tr><td class="rk">3</td><td class="cn">中芯国际</td><td class="cp">晶圆制造</td><td class="wt"><div class="wcell"><span>7.74%</span></div></td></tr>
+            <tr><td class="rk">4-10</td><td class="cn">澜起科技 · 海光信息 · 拓荆科技 · 华海清科 · 华虹宏力 · 源杰科技 · 中科飞测</td><td class="cp">半导体 / AI 算力 / 设备材料</td><td class="wt"><div class="wcell"><span>合计约 34.3%</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="gtext"><b>半导体为绝对主导</b>（设计、制造、设备、材料），其次 AI 算力、生物医药、高端装备；高集中度、高弹性，是观察国产半导体与 AI 产业链的核心指标。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">北证 50</span><span class="idx-code">899050</span><span class="tagchip cat">北交所专精特新</span></div>
+        <div class="kv">
+          <div><span>编制机构</span><b>北交所 / 中证指数公司</b></div>
+          <div><span>样本数量</span><b>50 只</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+          <div><span>风格</span><b>小市值高成长</b></div>
+        </div>
+        <p class="gtext">前十大权重约：蘅东光 9.21%、贝特瑞 5.41%、锦波生物 5.31%、戈碧迦 4.61%。工业（电力设备 / 新材料）、医药卫生（医美、生物制品）、信息技术、通信服务为主，专精特新“小巨人”集中，流动性相对有限。</p>
+      </article>
+    </section>
+
+    <section class="section" data-key="美股主要指数">
+      <div class="sec-head"><h2>美股主要指数</h2><span class="sec-cnt">5 个指数</span></div>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">道琼斯工业平均</span><span class="idx-code">DJIA</span><span class="tagchip cat">传统蓝筹</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>30 只</b></div>
+          <div><span>加权方式</span><b>价格加权</b></div>
+          <div><span>权重居前</span><b>高盛约 10%</b></div>
+          <div><span>风格</span><b>传统蓝筹与行业龙头</b></div>
+        </div>
+        <p class="gtext"><b>股价越高权重越大</b>，这是它与其他指数最大的区别——权重居前的是高盛（约 10%）、卡特彼勒（约 6.6%）、微软（约 6%），而非市值最大的公司。成分偏金融、信息技术、医疗保健、工业与消费龙头。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">标普 500</span><span class="idx-code">S&amp;P 500</span><span class="tagchip cat">美股全市场核心</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>500 家</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+          <div><span>前三合计</span><b>约 21.5%</b></div>
+          <div><span>地位</span><b>约 10 万亿美元资产基准</b></div>
+        </div>
+        <table class="ctable gcard-table">
+          <thead><tr><th>行业</th><th>权重</th></tr></thead>
+          <tbody>
+            <tr><td class="cn">信息技术</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:100%"></i></div><span>35.0%</span></div></td></tr>
+            <tr><td class="cn">金融</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:34%"></i></div><span>12.0%</span></div></td></tr>
+            <tr><td class="cn">通信服务</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:31%"></i></div><span>11.0%</span></div></td></tr>
+            <tr><td class="cn">可选消费</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:29%"></i></div><span>10.0%</span></div></td></tr>
+            <tr><td class="cn">工业</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:25%"></i></div><span>8.8%</span></div></td></tr>
+            <tr><td class="cn">医疗保健</td><td class="wt"><div class="wcell"><div class="wbar"><i style="width:24%"></i></div><span>8.5%</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="gtext">英伟达约 8.4%，苹果、微软紧随其后，<b>前三合计约 21.5%，头部集中度处于历史高位</b>；科技 + 通信 + 可选消费合计超过 50%。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">纳斯达克综合</span><span class="idx-code">IXIC</span><span class="tagchip cat">科技成长全市场</span></div>
+        <div class="kv">
+          <div><span>样本范围</span><b>纳斯达克全部上市股票</b></div>
+          <div><span>加权方式</span><b>总市值加权</b></div>
+          <div><span>行业重心</span><b>信息技术</b></div>
+          <div><span>特点</span><b>覆盖面最广、波动较大</b></div>
+        </div>
+        <p class="gtext">信息技术占比最高，其次通信服务、可选消费、医疗；科技成长属性极强，但受小盘与新股影响，波动大于纳斯达克 100。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">纳斯达克 100</span><span class="idx-code">NDX</span><span class="tagchip cat">科技龙头</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>100 只（不含金融）</b></div>
+          <div><span>加权方式</span><b>修正市值加权</b></div>
+          <div><span>前五合计</span><b>约 30%</b></div>
+          <div><span>对应 ETF</span><b>QQQ</b></div>
+        </div>
+        <p class="gtext">英伟达约 8.7%、苹果约 7.6%、微软约 5.6%、亚马逊约 4.6%、特斯拉约 3.8%。信息技术（半导体、软件、硬件）、通信服务（互联网平台）、可选消费三大板块几乎占据全部权重，是全球科技龙头集中度最高的宽基之一。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">罗素 2000</span><span class="idx-code">Russell 2000</span><span class="tagchip cat">小盘</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>2000 只</b></div>
+          <div><span>选样方法</span><b>罗素 3000 中市值最小 2000 家</b></div>
+          <div><span>加权方式</span><b>市值加权</b></div>
+          <div><span>敏感因素</span><b>美国本土经济与利率</b></div>
+        </div>
+        <p class="gtext">金融、工业、医疗保健、可选消费、信息技术分布较均衡，金融与工业权重显著高于标普 500，是观察小盘股与风险偏好的重要指标。</p>
+      </article>
+    </section>
+
+    <section class="section" data-key="港股主要指数">
+      <div class="sec-head"><h2>港股主要指数</h2><span class="sec-cnt">4 个指数</span></div>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">恒生指数</span><span class="idx-code">HSI</span><span class="tagchip cat">港股整体蓝筹</span></div>
+        <div class="kv">
+          <div><span>编制机构</span><b>恒生指数有限公司</b></div>
+          <div><span>样本数量</span><b>80 余只（目标 100 只）</b></div>
+          <div><span>加权方式</span><b>自由流通市值，8% 上限</b></div>
+          <div><span>对应 ETF</span><b>盈富基金 2800.HK</b></div>
+        </div>
+        <table class="ctable gcard-table">
+          <thead><tr><th>成分股</th><th>行业</th><th>权重</th></tr></thead>
+          <tbody>
+            <tr><td class="cn">汇丰控股</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>9.0%</span></div></td></tr>
+            <tr><td class="cn">腾讯控股</td><td class="cp">资讯科技</td><td class="wt"><div class="wcell"><span>7.9%</span></div></td></tr>
+            <tr><td class="cn">阿里巴巴-W</td><td class="cp">非必需消费</td><td class="wt"><div class="wcell"><span>7.4%</span></div></td></tr>
+            <tr><td class="cn">友邦保险</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>5.2%</span></div></td></tr>
+            <tr><td class="cn">建设银行</td><td class="cp">金融</td><td class="wt"><div class="wcell"><span>4.6%</span></div></td></tr>
+            <tr><td class="cn">小米集团-W</td><td class="cp">资讯科技</td><td class="wt"><div class="wcell"><span>4.5%</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="gtext">金融为第一大板块，其次资讯科技、非必需消费、能源与地产；兼具国际金融股与中资互联网龙头，是港股最具代表性的基准指数。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">恒生科技</span><span class="idx-code">HSTECH</span><span class="tagchip cat">港股科技</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>50 只（2026-12-07 扩容）</b></div>
+          <div><span>扩容新增</span><b>20 只，合计约 10.4%</b></div>
+          <div><span>前十集中度</span><b>由 71.7% 降至 66.2%</b></div>
+          <div><span>对应 ETF</span><b>3033.HK</b></div>
+        </div>
+        <p class="gtext">新增标的多为近两年上市的<b>算力、AI 硬件、光模块</b>等硬科技公司。代表成分股：腾讯、阿里巴巴、小米集团、美团、中芯国际、比亚迪电子、联想集团、快手、商汤、地平线机器人、美的集团。行业重心从“互联网平台 + 消费应用”转向<b>“互联网 + 硬科技”</b>并行。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">恒生中国企业</span><span class="idx-code">HSCEI</span><span class="tagchip cat">中资企业</span></div>
+        <div class="kv">
+          <div><span>样本数量</span><b>50 只</b></div>
+          <div><span>选样范围</span><b>在港上市内地企业</b></div>
+          <div><span>加权方式</span><b>自由流通市值</b></div>
+          <div><span>风格</span><b>金融占比高于恒指</b></div>
+        </div>
+        <p class="gtext">代表成分股：腾讯、阿里巴巴、建设银行、中国移动、美团、小米、工商银行、中国平安。集中反映中资企业表现，与恒生指数高度重叠。</p>
+      </article>
+
+      <article class="card">
+        <div class="idx-head"><span class="idx-name">恒生综合</span><span class="idx-code">HSCI</span><span class="tagchip cat">港股全市场</span></div>
+        <div class="kv">
+          <div><span>样本范围</span><b>市值排名前 95% 公司</b></div>
+          <div><span>样本数量</span><b>约 500 只</b></div>
+          <div><span>作用</span><b>港股通标的筛选基础</b></div>
+          <div><span>行业</span><b>全行业覆盖</b></div>
+        </div>
+        <p class="gtext">纳入恒生综指是进入港股通的条件之一；金融、资讯科技、非必需消费、地产建筑、医疗保健等行业全覆盖。</p>
+      </article>
+    </section>
+
+    <section class="section" data-key="对比与观察">
+      <div class="sec-head"><h2>对比与观察要点</h2><span class="sec-cnt">4 组对照</span></div>
+
+      <div class="compare">
+        <article class="card">
+          <h3>三地行业结构差异</h3>
+          <table class="ctable">
+            <thead><tr><th>市场</th><th>主导行业</th><th>典型代表</th></tr></thead>
+            <tbody>
+              <tr><td class="cn">A股</td><td class="cp">金融、工业、主要消费、半导体</td><td class="cp">茅台、平安、宁德时代、寒武纪</td></tr>
+              <tr><td class="cn">美股</td><td class="cp">信息技术、通信服务、金融、医疗</td><td class="cp">英伟达、苹果、微软、摩根大通</td></tr>
+              <tr><td class="cn">港股</td><td class="cp">金融、互联网平台、非必需消费</td><td class="cp">汇丰、腾讯、阿里、友邦</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <h3>加权方式的影响</h3>
+          <p class="gtext">
+            <b>自由流通市值加权</b>（沪深 300、标普 500、恒生指数）：市值越大权重越高，最主流。<br>
+            <b>总市值加权</b>（上证综指、纳斯达克综合）：包含非自由流通股本，可能高估大股东控盘公司的影响。<br>
+            <b>价格加权</b>（道琼斯）：股价而非市值决定权重，高价股影响被放大。<br>
+            <b>修正市值加权</b>（纳斯达克 100）：设置权重上限，防止单一公司过度集中。
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>集中度与风格</h3>
+          <p class="gtext">
+            <b>高集中度</b>：纳斯达克 100、科创 50、恒生科技（前十占 60% 以上），涨跌由少数龙头决定。<br>
+            <b>低集中度</b>：中证 1000、罗素 2000，成分分散，更接近“板块 β”。<br>
+            <b>风格标签</b>：上证 50 / 道指偏价值蓝筹；创业板 / 纳指 / 恒生科技偏成长；中证 500 / 1000、罗素 2000 偏中小盘。
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>使用时需要注意</h3>
+          <ol class="tips">
+            <li>指数成分股与权重每季度 / 每半年调整，本文数据仅作参考快照。</li>
+            <li>同一指数不同基金公司的 ETF 因采样、现金留存等原因，跟踪误差不同。</li>
+            <li>跨市场比较需注意货币、交易时段、涨跌幅限制（A股 10% / 20%、港股无涨跌停、美股有熔断）等制度差异。</li>
+            <li>指数历史业绩不代表未来表现，本文不构成任何投资建议。</li>
+          </ol>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:16px">
+        <h3 style="font-size:14px;margin-bottom:10px">参考来源</h3>
+        <ul class="src-list">
+          <li><a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300" target="_blank" rel="noopener">中证指数有限公司 — 沪深 300 指数</a></li>
+          <li><a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000016" target="_blank" rel="noopener">中证指数有限公司 — 上证 50 指数</a></li>
+          <li><a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000688" target="_blank" rel="noopener">中证指数有限公司 — 科创 50 指数</a></li>
+          <li><a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=899050" target="_blank" rel="noopener">中证指数有限公司 — 北证 50 成份指数</a></li>
+          <li><a href="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000510" target="_blank" rel="noopener">中证指数有限公司 — 中证 A500 指数</a></li>
+          <li><a href="https://indexes.nasdaqomx.com/docs/FS_NDX.pdf" target="_blank" rel="noopener">Nasdaq — Nasdaq-100 Index 官方资料</a></li>
+          <li><a href="https://www.hsi.com.hk/eng/indexes/all-indexes/hstech" target="_blank" rel="noopener">恒生指数公司 — 恒生科技指数</a></li>
+          <li><a href="https://www.investopedia.com/ask/answers/08/find-stocks-in-sp500.asp" target="_blank" rel="noopener">Investopedia — S&amp;P 500 Sector Weighting</a></li>
+          <li><a href="https://www.fidelity.com/learning-center/smart-money/what-is-dow-jones" target="_blank" rel="noopener">Fidelity — What is the Dow Jones</a></li>
+        </ul>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>指数百科 · 编制方法与成分结构</span>
+    <span style="margin-left:auto">数据为 2026 年 12 月初公开资料快照，不构成投资建议</span>
+  </footer>
+</div>
+
+<script>
+  const tabs = document.getElementById('tabs');
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    tabs.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+    const key = b.dataset.key;
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = (key === 'all' || sec.dataset.key === key) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

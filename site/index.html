@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>指数数据看板 · Index Data Window</title>
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+
+<nav class="sitenav">
+  <a class="sn-brand" href="./index.html"><b>指数数据看板</b><em>Index Data Window</em></a>
+  <div class="sn-links">
+    <a href="./index.html" class="on">看板</a>
+    <a href="./guide.html">指数百科</a>
+    <a href="./valuation.html">估值简报</a>
+    <a href="./daily.html">每日复盘</a>
+  </div>
+  <span class="sn-meta">A股/港股 12-07 · 美股 12-04</span>
+</nav>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>指数数据看板<em>Index Data Window</em></h1>
+      <p>成分股 · ETF/基金 · 估值分位与指数结构</p>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <div class="notice">
+    数据时点：A股 / 港股 <b>2026-12-07</b> 收盘，美股 <b>2026-12-04</b> 收盘。估值为 PE-TTM 在 5 年 / 10 年日频序列中的分位（≤30 低估、≥70 高估，其余中间）。
+    未获取的字段以「—」标注，不作估算；成分股权重为 2026 年 12 月初公开资料快照，指数公司会定期调样。
+  </div>
+
+  <div class="overview" id="overview"></div>
+
+  <main id="main"></main>
+
+  <footer class="foot">
+    <span><i class="dot" style="background:var(--low)"></i>低估（≤30 分位）</span>
+    <span><i class="dot" style="background:var(--mid)"></i>中间（30–70 分位）</span>
+    <span><i class="dot" style="background:var(--high)"></i>高估（≥70 分位）</span>
+    <span><i class="dot" style="background:var(--accent)"></i>成分股占比条</span>
+    <span style="margin-left:auto">数据来源：中证指数公司 · 恒生指数公司 · S&amp;P Dow Jones · Nasdaq · xushilu 估值库 · 东方财富 Choice</span>
+  </footer>
+</div>
+
+<script>
+/* ================================================================
+ *  指数数据配置区 —— 在此处添加 / 修改指数
+ * ================================================================
+ *  分区键固定为四类："A股指数" | "港股" | "美股" | "其他国外指数"
+ *
+ *  name          指数名称（必填）
+ *  code          指数代码（可空）
+ *  category      类别，如 宽基 / 红利低波 / 行业主题（可空）
+ *  market        所属市场，仅 "其他国外指数" 分区常用（可空）
+ *  price         最新点位（可空）
+ *  priceDate     点位时点，如 "2026-12-07"（可空）
+ *  pe            PE-TTM（可空）
+ *  dy            股息率 %（可空）
+ *  fwd           Forward PE（可空）
+ *  p5 / p10      5 年 / 10 年 PE 分位，0~100（可空）
+ *  valuation     估值评价："低估" | "中间" | "高估"（省略时按 p10→p5 自动判定）
+ *  etfs          ETF / 基金列表：{ type:"场内"|"场外", name, code }
+ *  constituents  成分股：{ name, product, weight }，自动按权重降序
+ *  note          结构说明 / 口径备注（可空）
+ * ================================================================ */
+const INDEX_DATA = {
+  "A股指数": [
+    { name: "上证指数", code: "000001.SH", category: "综合", price: 3600.62, priceDate: "2026-12-07", pe: 16.08, p5: 79.2, p10: 79.0,
+      note: "总市值加权，覆盖全部沪市 A、B 股，基日 1990-12-19。5 年 / 10 年 PE 分位 79.2% / 79.0%；2006 年以来口径为 63.2%，窗口不同不可混用。" },
+    { name: "沪深300", code: "000300.SH", category: "宽基", price: 3994.11, priceDate: "2026-12-07", pe: 13.58, dy: 2.97, p5: 76.0, p10: 76.0,
+      etfs: [ { type: "场内", name: "华泰柏瑞沪深300ETF", code: "510300" }, { type: "场内", name: "嘉实沪深300ETF", code: "159919" } ],
+      constituents: [
+        { name: "贵州茅台", product: "主要消费", weight: 4.15 },
+        { name: "中国平安", product: "金融", weight: 2.58 },
+        { name: "宁德时代", product: "工业", weight: 2.38 },
+        { name: "招商银行", product: "金融", weight: 2.29 },
+        { name: "中际旭创", product: "通信服务", weight: 2.15 }
+      ],
+      note: "自由流通市值加权，覆盖沪深市场约六成市值，是 IF 股指期货与大量基金的业绩基准。PB 1.35（分位 40.8%），股息率 2.97%。" },
+    { name: "中证500", code: "000905.SH", category: "宽基",
+      constituents: [ { name: "长川科技", product: "半导体设备", weight: 1.24 } ],
+      note: "剔除沪深 300 样本后总市值前 500 只，中盘风格；权重高度分散，第一大权重通常不足 1.5%。工业、信息技术、医药、原材料占比高。" },
+    { name: "中证1000", code: "000852.SH", category: "宽基",
+      note: "剔除沪深 300 与中证 500 后市值前 1000 只，反映小盘股；单只权重普遍低于 0.6%，波动高于沪深 300。" },
+    { name: "中证2000", code: "932000.CSI", category: "宽基" },
+    { name: "中证A500", code: "000510.SH", category: "宽基",
+      constituents: [
+        { name: "贵州茅台", product: "主要消费", weight: 3.74 },
+        { name: "中国平安", product: "金融", weight: 2.33 },
+        { name: "宁德时代", product: "工业", weight: 2.15 },
+        { name: "招商银行", product: "金融", weight: 2.07 }
+      ],
+      note: "从各行业选取市值大、流动性好的 500 只，强调行业均衡，覆盖全部 35 个中证二级行业；相比沪深 300 降低金融与白酒集中度。" },
+    { name: "中证A50", code: "930050.CSI", category: "宽基" },
+    { name: "上证50", code: "000016.SH", category: "宽基",
+      etfs: [ { type: "场内", name: "华夏上证50ETF", code: "510050" } ],
+      constituents: [
+        { name: "贵州茅台", product: "主要消费", weight: 10.37 },
+        { name: "中国平安", product: "金融", weight: 6.44 },
+        { name: "招商银行", product: "金融", weight: 5.72 },
+        { name: "紫金矿业", product: "原材料", weight: 4.35 },
+        { name: "长江电力", product: "公用事业", weight: 4.18 }
+      ],
+      note: "沪市规模最大、流动性最好的 50 只，自由流通市值加权；金融为第一大权重，其次主要消费、原材料、公用事业。" },
+    { name: "科创50", code: "000688.SH", category: "科创/创业板", price: 1328.37, priceDate: "2026-12-07", pe: 102.10, p5: 68.6, p10: null,
+      etfs: [ { type: "场内", name: "华夏上证科创板50ETF", code: "588000" } ],
+      constituents: [
+        { name: "寒武纪", product: "半导体设计", weight: 9.95 },
+        { name: "中微公司", product: "半导体设备", weight: 8.19 },
+        { name: "中芯国际", product: "晶圆制造", weight: 7.74 }
+      ],
+      note: "半导体为绝对主导（设计、制造、设备、材料），前十大权重合计约 60.14%。基日 2019-12-31，10 年历史不足，PB 分位 90.4%。" },
+    { name: "科创综指", code: "000680.SH", category: "科创/创业板" },
+    { name: "创业板指", code: "399006.SZ", category: "科创/创业板", pe: 27.75, p5: 14.3, p10: 14.0,
+      etfs: [ { type: "场内", name: "易方达创业板ETF", code: "159915" } ],
+      note: "创业板市值与流动性前 100 只，自由流通市值加权；估值口径为创业板 ETF（159915）标的指数。高成长、高波动。" },
+    { name: "创业板50", code: "399673.SZ", category: "科创/创业板" },
+    { name: "上证红利", code: "000015.SH", category: "红利/低波", pe: 9.35, dy: 4.36, p5: 97.9, p10: 98.0,
+      etfs: [ { type: "场内", name: "红利ETF", code: "510880" } ],
+      note: "估值经红利 ETF（510880）标的指数口径；股息率 4.36%，5 年 / 10 年 PE 分位 97.9% / 98.0%，属「绝对估值低、相对自身历史贵」。" },
+    { name: "中证红利", code: "000922.SH", category: "红利/低波", pe: 9.21, dy: 4.45, p5: 98.8, p10: 99.0,
+      note: "股息溢价 2.90%、ERP 9.31%（10 年期国债 1.55%，税前口径）；2006 年以来口径分位 68.1%，窗口不同。" },
+    { name: "红利低波", code: "H30269.CSI", category: "红利/低波", pe: 9.23, dy: 4.52, p5: 98.8, p10: 99.0,
+      note: "银行权重 45.7%，波动率低于中证红利；股息率 4.52%，5 年 / 10 年 PE 分位均处 98% 以上高位。" },
+    { name: "科创芯片", code: "000685.SH", category: "行业主题" },
+    { name: "中证银行", code: "399986.SZ", category: "行业主题",
+      etfs: [ { type: "场内", name: "银行ETF", code: "512800" } ] }
+  ],
+  "港股": [
+    { name: "恒生指数", code: "HSI", category: "核心宽基",
+      etfs: [ { type: "场内", name: "盈富基金", code: "2800.HK" } ],
+      constituents: [
+        { name: "汇丰控股", product: "金融", weight: 9.0 },
+        { name: "腾讯控股", product: "资讯科技", weight: 7.9 },
+        { name: "阿里巴巴-W", product: "非必需消费", weight: 7.4 },
+        { name: "友邦保险", product: "金融", weight: 5.2 },
+        { name: "建设银行", product: "金融", weight: 4.6 },
+        { name: "小米集团-W", product: "资讯科技", weight: 4.5 }
+      ],
+      note: "80 余只成分股（长期目标 100 只），自由流通市值加权，单一权重上限 8%；金融为第一大板块，其次资讯科技、非必需消费。" },
+    { name: "恒生科技", code: "HSTECH", category: "核心宽基", price: 3502.17, priceDate: "2026-12-07", pe: 16.65, p5: 2.1, p10: 2.0,
+      etfs: [ { type: "场内", name: "南方东英恒生科技ETF", code: "3033.HK" } ],
+      note: "2026-12-07 起成分股由 30 只扩容至 50 只，新增算力、AI 硬件、光模块标的；PB 分位仅 0.7%，港元计价。" },
+    { name: "中证港股通互联网", code: "931637.CSI", category: "科技/互联网" },
+    { name: "恒生港股通红利", code: "HSSCHKY", category: "红利/高股息" },
+    { name: "恒生港股通中国央企红利", code: "HSSCSOY", category: "红利/高股息" },
+    { name: "恒生生物科技", code: "HSBIO", category: "其他主题" }
+  ],
+  "美股": [
+    { name: "纳斯达克", code: "IXIC.GI", category: "宽基",
+      note: "纳斯达克交易所全部上市股票，总市值加权；信息技术占比最高，其次通信服务、可选消费，科技成长属性最强。" },
+    { name: "纳斯达克100", code: "NDX.GI", category: "宽基", price: 26895.39, priceDate: "2026-12-04", pe: 25.06, p5: null, p10: null,
+      etfs: [ { type: "场内", name: "Invesco QQQ Trust", code: "QQQ" } ],
+      constituents: [
+        { name: "英伟达", product: "半导体", weight: 8.7 },
+        { name: "苹果", product: "硬件 / 消费电子", weight: 7.6 },
+        { name: "微软", product: "软件 / 云", weight: 5.6 },
+        { name: "亚马逊", product: "电商 / 云计算", weight: 4.6 },
+        { name: "特斯拉", product: "智能汽车", weight: 3.8 }
+      ],
+      note: "修正市值加权并设单一权重上限，不含金融类公司；前五合计约 30%。TTM PE 25.06，近 3 年分位 12.5%，5 / 10 年分位未获取，故不做估值定性。" },
+    { name: "标普500", code: "SPX.GI", category: "宽基", price: 7297.07, priceDate: "2026-12-04", pe: 24.88, p5: null, p10: null,
+      constituents: [ { name: "英伟达", product: "信息技术", weight: 8.4 } ],
+      note: "自由流通市值加权，前三合计约 21.5%，头部集中度处历史高位。行业权重：信息技术 35.0%、金融 12.0%、通信服务 11.0%、可选消费 10.0%；Forward PE 17.5。" },
+    { name: "道琼斯", code: "DJI.GI", category: "宽基",
+      note: "30 只成分股，价格加权（股价越高权重越大）；高盛约 10%、卡特彼勒约 6.6%、微软约 6%，权重居前的是高价股而非最大市值公司。" }
+  ],
+  "其他国外指数": [
+    { name: "KOSPI", code: "KS11.GI", category: "宽基", market: "韩国" },
+    { name: "日经225", code: "N225.GI", category: "宽基", market: "日本" },
+    { name: "富时100", code: "UKX.GI", category: "宽基", market: "英国" },
+    { name: "DAX 40", code: "GDAXI.GI", category: "宽基", market: "德国" },
+    { name: "CAC 40", code: "FCHI.GI", category: "宽基", market: "法国" }
+  ]
+};
+
+/* ================= 渲染逻辑 ================= */
+const SECTIONS = ["A股指数", "港股", "美股", "其他国外指数"];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function valuationOf(d) {
+  if (d.valuation) return d.valuation;
+  const p = d.p10 != null ? d.p10 : d.p5;
+  if (p == null) return null;
+  if (p <= 30) return '低估';
+  if (p >= 70) return '高估';
+  return '中间';
+}
+
+function pctRow(label, v) {
+  if (v == null) {
+    return '<div class="prow"><span class="plab">' + label + '</span>' +
+      '<div class="ptrack"></div><span class="pval">—</span></div>';
+  }
+  const col = v <= 30 ? 'low' : (v >= 70 ? 'high' : 'mid');
+  const w = Math.min(Math.max(v, 0), 100);
+  return '<div class="prow" title="' + label + ' PE 分位：' + v.toFixed(1) + '%">' +
+    '<span class="plab">' + label + '</span>' +
+    '<div class="ptrack"><i class="pfill ' + col + '" style="width:' + w + '%"></i></div>' +
+    '<span class="pval ' + col + '">' + v.toFixed(1) + '%</span></div>';
+}
+
+function etfChips(list) {
+  if (!list || !list.length) return '<span class="chip none">ETF / 基金待补充</span>';
+  return list.map(e => {
+    const t = e.type === '场外' ? 'out' : 'in';
+    return '<span class="chip ' + t + '"><em>' + esc(e.type || '场内') + '</em>' +
+      esc(e.name) + (e.code ? '<b>' + esc(e.code) + '</b>' : '') + '</span>';
+  }).join('');
+}
+
+function consTable(list) {
+  const sorted = list.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 20);
+  const maxW = sorted[0].weight || 1;
+  const rows = sorted.map((c, i) => {
+    const w = c.weight == null ? null : Number(c.weight);
+    const txt = w == null ? '—' : w.toFixed(2) + '%';
+    const bw = w == null ? 0 : Math.max(w / maxW * 100, 2);
+    return '<tr><td class="rk">' + (i + 1) + '</td>' +
+      '<td class="cn">' + esc(c.name) + '</td>' +
+      '<td class="cp">' + esc(c.product || '—') + '</td>' +
+      '<td class="wt"><div class="wcell"><div class="wbar"><i style="width:' + bw + '%"></i></div>' +
+      '<span>' + txt + '</span></div></td></tr>';
+  }).join('');
+  const more = list.length > 20 ? '成分股共 ' + list.length + ' 只，仅展示前 20 大' : '已收录 ' + list.length + ' 只';
+  return '<div class="cons-head"><b>成分股</b><span class="sub2">按指数占比降序排列</span>' +
+    '<span class="more">' + more + '</span></div>' +
+    '<table class="ctable"><thead><tr><th>#</th><th>公司名称</th><th>行业 / 定位</th><th>占比</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+
+function pointCell(d) {
+  const price = d.price == null ? '<div class="stat-val flat">—</div>'
+    : '<div class="stat-val plain">' + Number(d.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>';
+  const sub = d.price == null ? '点位待接入' : d.priceDate + ' 收盘';
+  return '<div class="stat-cell"><div class="stat-label">最新点位</div>' + price +
+    '<div class="pnote">' + esc(sub) + '</div></div>';
+}
+
+function peCell(d) {
+  const v = d.pe == null ? '<div class="stat-val flat">—</div>'
+    : '<div class="stat-val plain">' + d.pe.toFixed(2) + '<span style="font-size:12px;font-weight:500;color:var(--dim)"> 倍</span></div>';
+  let sub = 'PE-TTM 待接入';
+  if (d.dy != null) sub = '股息率 ' + d.dy.toFixed(2) + '%';
+  else if (d.fwd != null) sub = 'Forward PE ' + d.fwd;
+  else if (d.pe != null) sub = 'PE-TTM';
+  return '<div class="stat-cell"><div class="stat-label">估值</div>' + v +
+    '<div class="pnote">' + esc(sub) + '</div></div>';
+}
+
+function indexCard(d, section) {
+  const val = valuationOf(d);
+  const valCls = { '低估': 'low', '中间': 'mid', '高估': 'high' }[val || ''] || 'none';
+  const hasMetrics = d.price != null || d.pe != null || d.p5 != null || d.p10 != null;
+  const body = hasMetrics
+    ? '<div class="stats">' + pointCell(d) + peCell(d) +
+        '<div class="stat-cell pct"><div class="stat-label">历史估值分位（PE-TTM）</div>' +
+        pctRow('5年分位', d.p5) + pctRow('10年分位', d.p10) + '</div></div>'
+    : '<div class="cempty">该指数点位、估值分位与成分股权重待接入。</div>';
+  return '<article class="card">' +
+    '<div class="idx-head">' +
+      '<span class="idx-name">' + esc(d.name) + '</span>' +
+      (d.code ? '<span class="idx-code">' + esc(d.code) + '</span>' : '') +
+      '<span class="tagchip">' + esc(section) + '</span>' +
+      (d.market ? '<span class="tagchip mkt">' + esc(d.market) + '</span>' : '') +
+      (d.category ? '<span class="tagchip cat">' + esc(d.category) + '</span>' : '') +
+      '<span class="vbadge ' + valCls + '">' + (val ? esc(val) : '估值待评') + '</span>' +
+    '</div>' +
+    '<div class="etf-strip"><span class="strip-label">ETF / 基金</span>' + etfChips(d.etfs) + '</div>' +
+    body +
+    (d.constituents && d.constituents.length ? consTable(d.constituents) : '') +
+    (d.note ? '<div class="note-row"><b>结构 ·</b> ' + esc(d.note) + '</div>' : '') +
+    '</article>';
+}
+
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => {
+    const list = INDEX_DATA[s] || [];
+    const cards = list.length
+      ? list.map(d => indexCard(d, s)).join('')
+      : '<div class="empty">该分区暂无指数数据</div>';
+    return '<section class="section" data-key="' + esc(s) + '">' +
+      '<div class="sec-head"><h2>' + esc(s) + '</h2><span class="sec-cnt">' + list.length + ' 个指数</span></div>' +
+      '<div class="cards">' + cards + '</div></section>';
+  }).join('');
+}
+
+function buildTabs() {
+  const counts = {};
+  let total = 0;
+  SECTIONS.forEach(s => { counts[s] = (INDEX_DATA[s] || []).length; total += counts[s]; });
+  const tabs = [{ key: 'all', label: '全部', count: total }]
+    .concat(SECTIONS.map(s => ({ key: s, label: s, count: counts[s] })));
+  const el = document.getElementById('tabs');
+  el.innerHTML = tabs.map((t, i) =>
+    '<button class="tab' + (i === 0 ? ' active' : '') + '" data-key="' + esc(t.key) + '">' +
+    esc(t.label) + '<span class="cnt">' + t.count + '</span></button>').join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    el.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+    const key = b.dataset.key;
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = (key === 'all' || sec.dataset.key === key) ? '' : 'none';
+    });
+  });
+}
+
+function buildOverview() {
+  const tally = { '低估': 0, '中间': 0, '高估': 0, '未评': 0 };
+  let priced = 0, total = 0;
+  SECTIONS.forEach(s => (INDEX_DATA[s] || []).forEach(d => {
+    total++;
+    tally[valuationOf(d) || '未评']++;
+    if (d.price != null) priced++;
+  }));
+  const cell = (label, n, cls) => '<div class="ov"><span>' + label + '</span><b class="' + cls + '">' + n + '</b></div>';
+  document.getElementById('overview').innerHTML =
+    '<div class="ov"><span>指数总数</span><b>' + total + '</b></div>' +
+    cell('高估', tally['高估'], 'high') + cell('中间', tally['中间'], 'mid') +
+    cell('低估', tally['低估'], 'low') + cell('估值待评', tally['未评'], 'none') +
+    '<div class="ov"><span>已接入点位</span><b>' + priced + '<span style="font-size:12px;color:var(--dim)"> / ' + total + '</span></b></div>';
+}
+
+render();
+buildTabs();
+buildOverview();
+</script>
+</body>
+</html>
