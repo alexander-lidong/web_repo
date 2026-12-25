@@ -1,0 +1,1487 @@
+<html lang="zh-CN" data-trae-theme="dark" class=""><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>指数数据看板 · Index Data Window</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #111823;
+    --panel-2: #0d131c;
+    --border: #1e2836;
+    --border-soft: rgba(30, 40, 54, .6);
+    --text: #d7dde6;
+    --muted: #8a94a3;
+    --dim: #5d6a80;
+    --accent: #4c8dff;
+    --up: #ff5d5d;      /* 上涨-红（A股惯例） */
+    --down: #35c08e;    /* 下跌-绿（A股惯例） */
+    --low: #2fbf71;     /* 低估-绿 */
+    --mid: #e5b567;     /* 中间-黄 */
+    --high: #ef5350;    /* 高估-红 */
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 14px;
+    --maxw: 1240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1000px 480px at 90% -10%, rgba(76,141,255,.08), transparent 60%),
+      radial-gradient(800px 420px at -6% 8%, rgba(212,169,79,.06), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 26px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+
+  /* ===== 顶部 ===== */
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+  .brand h1 { font-size: 21px; letter-spacing: .02em; }
+  .brand h1 em { font-style: normal; font-size: 11.5px; color: var(--dim); letter-spacing: .18em; text-transform: uppercase; margin-left: 10px; }
+  .brand p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; transition: .18s; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--text); border-color: #2c3a4d; }
+  .tab.active { color: #fff; border-color: var(--accent); background: rgba(76,141,255,.14); }
+  .tab .cnt {
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    background: #1a2330; border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center;
+  }
+  .tab.active .cnt { color: var(--accent); background: rgba(76,141,255,.16); }
+
+  .notice {
+    border: 1px dashed #2a3850; border-radius: 10px; background: rgba(76,141,255,.05);
+    color: var(--muted); font-size: 12.5px; padding: 9px 14px; margin: 14px 0 22px;
+  }
+  .notice b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+
+  /* ===== 分区 ===== */
+  .section { margin-bottom: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 17px; display: flex; align-items: center; gap: 9px; }
+  .sec-head h2::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  .sec-cnt { font-size: 12px; color: var(--dim); }
+  .empty {
+    border: 1px dashed var(--border); border-radius: 12px; background: var(--panel-2);
+    padding: 30px; text-align: center; color: var(--dim); font-size: 13px;
+  }
+
+  /* ===== 指数卡片 ===== */
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px; transition: border-color .2s;
+    animation: fadein .35s ease both;
+  }
+  .card:hover { border-color: #2c3a4d; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .idx-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .idx-name { font-size: 16.5px; font-weight: 700; }
+  .idx-code { font-family: var(--mono); font-size: 12px; color: var(--muted); background: #1a2330; border-radius: 6px; padding: 2px 8px; }
+  .tagchip { font-size: 11px; border-radius: 999px; padding: 1.5px 9px; border: 1px solid var(--border); color: var(--dim); }
+  .tagchip.cat { color: #9fb0c9; border-color: #2a3646; background: #141c27; }
+  .tagchip.mkt { color: #cbb282; border-color: #41382a; background: #1c1a15; }
+  .vbadge { margin-left: auto; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3.5px 13px; }
+  .vbadge.low  { color: var(--low);  background: rgba(47,191,113,.12);  border: 1px solid rgba(47,191,113,.38); }
+  .vbadge.mid  { color: var(--mid);  background: rgba(229,181,103,.12); border: 1px solid rgba(229,181,103,.38); }
+  .vbadge.high { color: var(--high); background: rgba(239,83,80,.12);   border: 1px solid rgba(239,83,80,.38); }
+  .vbadge.none { color: var(--dim);  border: 1px dashed var(--border); }
+
+  /* ETF / 基金 */
+  .etf-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .strip-label { font-size: 12px; color: var(--dim); flex: none; letter-spacing: .04em; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px;
+    background: #16202c; border: 1px solid #24303e; border-radius: 999px; padding: 4px 11px;
+  }
+  .chip em { font-style: normal; font-size: 11px; border-radius: 4px; padding: .5px 6px; }
+  .chip.in  em { color: #7db3ff; background: rgba(76,141,255,.15); }
+  .chip.out em { color: #c39bff; background: rgba(178,132,255,.15); }
+  .chip b { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+  .chip.none { color: var(--dim); border-style: dashed; background: transparent; }
+
+  /* 统计区 */
+  .stats {
+    display: grid; grid-template-columns: 168px minmax(0, 1fr) 252px;
+    gap: 14px; align-items: stretch;
+    background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .stat-cell { min-width: 0; }
+  .stat-label { font-size: 11.5px; color: var(--dim); margin-bottom: 6px; letter-spacing: .04em; }
+  .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+  .stat-val.up { color: var(--up); }
+  .stat-val.dn { color: var(--down); }
+  .stat-val.flat { color: var(--muted); }
+
+  /* 近12个月柱状图 */
+  .mchart { display: flex; gap: 5px; align-items: stretch; height: 100%; }
+  .mcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mval { font-family: var(--mono); font-size: 9.5px; line-height: 1.2; color: var(--dim); white-space: nowrap; }
+  .mval.up { color: var(--up); }
+  .mval.dn { color: var(--down); }
+  .mzone { position: relative; width: 100%; height: 52px; flex: none; }
+  .mzone::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #243043; }
+  .mbar { position: absolute; left: 20%; right: 20%; }
+  .mbar.up { bottom: 50%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, var(--up), rgba(255,93,93,.4)); }
+  .mbar.dn { top: 50%; border-radius: 0 0 2px 2px; background: linear-gradient(180deg, rgba(53,192,142,.4), var(--down)); }
+  .mlab { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
+  .mempty { font-size: 12px; color: var(--dim); align-self: center; }
+
+  /* 分位数 */
+  .prow { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  .plab { width: 58px; flex: none; font-size: 12px; color: var(--muted); }
+  .ptrack { flex: 1; height: 8px; background: #1a2330; border-radius: 999px; overflow: hidden; }
+  .pfill { display: block; height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .pfill.low  { background: var(--low); }
+  .pfill.mid  { background: var(--mid); }
+  .pfill.high { background: var(--high); }
+  .pval { width: 54px; flex: none; text-align: right; font-family: var(--mono); font-size: 12px; }
+  .pval.low { color: var(--low); } .pval.mid { color: var(--mid); } .pval.high { color: var(--high); }
+  .pnote { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
+
+  /* 成分股表 */
+  .cons-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cons-head b { font-size: 13.5px; }
+  .cons-head .sub2 { font-size: 11.5px; color: var(--dim); }
+  .cons-head .more { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+  .ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ctable th {
+    text-align: left; font-weight: 500; font-size: 11.5px; color: var(--dim);
+    padding: 7px 10px; border-bottom: 1px solid var(--border); letter-spacing: .04em;
+  }
+  .ctable td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+  .ctable tbody tr:last-child td { border-bottom: none; }
+  .ctable tbody tr:hover td { background: rgba(76,141,255,.045); }
+  td.rk { width: 34px; font-family: var(--mono); color: var(--dim); }
+  td.cn { font-weight: 600; }
+  td.cp { color: var(--muted); }
+  td.wt { width: 200px; }
+  .wcell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .wbar { width: 100px; height: 6px; background: #1a2330; border-radius: 999px; overflow: hidden; flex: none; }
+  .wbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #35549c, var(--accent)); }
+  td.wt span { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; }
+  .cempty { padding: 16px 10px; font-size: 12.5px; color: var(--dim); }
+
+  /* 页脚图例 */
+  .foot {
+    margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border);
+    color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 20px;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* 响应式 */
+  @media (max-width: 1020px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat-cell.monthly { grid-column: 1 / -1; order: -1; }
+    td.wt { width: 150px; }
+    .wbar { width: 64px; }
+  }
+  @media (max-width: 620px) {
+    .stats { grid-template-columns: 1fr; }
+    .vbadge { margin-left: 0; }
+    td.wt { width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>指数数据看板<em>Index Data Window</em></h1>
+      <p>成分股 · ETF/基金 · 月度涨跌 · 分位数与估值评价</p>
+    </div>
+    <nav class="tabs" id="tabs"><button class="tab active" data-key="all">全部<span class="cnt">32</span></button><button class="tab" data-key="A股指数">A股指数<span class="cnt">17</span></button><button class="tab" data-key="港股">港股<span class="cnt">6</span></button><button class="tab" data-key="美股">美股<span class="cnt">4</span></button><button class="tab" data-key="其他国外指数">其他国外指数<span class="cnt">5</span></button></nav>
+  </header>
+
+  <div class="notice">已录入 <b>32</b> 个指数：A股指数 17 · 港股 6 · 美股 4 · 其他国外指数 5。ETF/基金、过去 12 个月月度涨跌幅、5 年 / 10 年分位数、成分股占比与估值评价均已填充（估值评价按 10 年分位自动判定：≤30 低估 / ≥70 高估，10 年历史不足时取 5 年分位）。数据为演示样例，权重与估值分位参考公开资料整理，非实时行情，不构成投资建议。</div>
+
+  <main id="main"></main>
+
+  <footer class="foot">
+    <span><i class="dot" style="background:var(--up)"></i>上涨 / 高估（红）</span>
+    <span><i class="dot" style="background:var(--down)"></i>下跌（绿）</span>
+    <span><i class="dot" style="background:var(--low)"></i>低估（绿）</span>
+    <span><i class="dot" style="background:var(--mid)"></i>估值中间（黄）</span>
+    <span><i class="dot" style="background:var(--accent)"></i>成分股占比条 · 场内/场外基金</span>
+    <span style="margin-left:auto">成分股默认按占比降序，超过 20 只时仅展示前 20 大</span>
+  </footer>
+</div>
+
+<script>
+/* ================================================================
+ *  指数数据配置区 —— 在此处添加 / 修改指数
+ * ================================================================
+ *  分区键固定为四类："A股指数" | "港股" | "美股" | "其他国外指数"
+ *
+ *  每个指数对象的字段：
+ *  name          指数名称（必填）
+ *  code          指数代码（可空）
+ *  category      类别，如 宽基 / 红利/低波 / 行业主题（可空）
+ *  market        所属市场，仅 "其他国外指数" 分区需要，如 韩国 / 日本 / 英国（可空）
+ *  etfs          该指数对应的场内/场外主流 ETF、基金列表（可空数组）
+ *                每项: { type: "场内" | "场外", name: "基金名称", code: "基金代码" }
+ *  ytd           年初至今涨跌幅，百分数，如 6.38 表示 +6.38%（可空）
+ *  monthly       过去12个月每月涨跌幅，按时间从旧到新排列（可空）
+ *                每项: { month: "2025-12", change: -1.5 }  （change 为百分数）
+ *  p5            5年分位数，0~100（可空）
+ *  p10           10年分位数，0~100（可空）
+ *  valuation     估值评价："低估" | "中间" | "高估"（可省略；
+ *                省略时按 p10 分位自动判断：≤30 低估，≥70 高估，其余为中间）
+ *  constituents  成分股列表（可空），自动按占比降序排列，超过20只仅展示前20
+ *                每项: { name: "公司名称", product: "产品/产业信息", weight: 12.8 }
+ * ================================================================ */
+const INDEX_DATA = {
+  "A股指数": [
+    { name: "上证指数",
+      code: "000001.SH",
+      category: "综合",
+      etfs: [
+        { type: "场内", name: "上证指数ETF", code: "510210" },
+        { type: "场外", name: "汇添富上证综合指数A", code: "470007" }
+      ],
+      ytd: 16,
+      monthly: [
+        { month: "2025-12", change: -0.86 },
+        { month: "2026-01", change: 1.22 },
+        { month: "2026-02", change: 2.58 },
+        { month: "2026-03", change: 1.19 },
+        { month: "2026-04", change: -0.73 },
+        { month: "2026-05", change: -0.84 },
+        { month: "2026-06", change: 1.06 },
+        { month: "2026-07", change: 2.36 },
+        { month: "2026-08", change: 3.3 },
+        { month: "2026-09", change: 2.04 },
+        { month: "2026-10", change: 1.42 },
+        { month: "2026-11", change: 1.42 }
+      ],
+      p5: 79.2,
+      p10: 79,
+      constituents: [
+        { name: "贵州茅台", product: "白酒 · 高端消费", weight: 3.85 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 3.3 },
+        { name: "农业银行", product: "银行 · 县域金融", weight: 3.05 },
+        { name: "中国石油", product: "石油 · 上游开采", weight: 2.7 },
+        { name: "中国银行", product: "银行 · 国际化", weight: 2.35 },
+        { name: "招商银行", product: "银行 · 零售金融", weight: 2.1 },
+        { name: "中国平安", product: "保险 · 综合金融", weight: 1.95 },
+        { name: "长江电力", product: "水电 · 公用事业", weight: 1.8 }
+      ] },
+    { name: "沪深300",
+      code: "000300.SH",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "华泰柏瑞沪深300ETF", code: "510300" },
+        { type: "场内", name: "易方达沪深300ETF", code: "510310" },
+        { type: "场外", name: "易方达沪深300ETF联接A", code: "110020" }
+      ],
+      ytd: 14.01,
+      monthly: [
+        { month: "2025-12", change: 3.65 },
+        { month: "2026-01", change: 3.86 },
+        { month: "2026-02", change: 0.78 },
+        { month: "2026-03", change: 0.91 },
+        { month: "2026-04", change: 5.04 },
+        { month: "2026-05", change: 0.83 },
+        { month: "2026-06", change: 1.31 },
+        { month: "2026-07", change: -0.14 },
+        { month: "2026-08", change: 1.22 },
+        { month: "2026-09", change: -0.48 },
+        { month: "2026-10", change: 0.45 },
+        { month: "2026-11", change: -0.44 }
+      ],
+      p5: 76,
+      p10: 76,
+      constituents: [
+        { name: "贵州茅台", product: "白酒 · 高端消费", weight: 4.15 },
+        { name: "中国平安", product: "保险 · 综合金融", weight: 2.58 },
+        { name: "宁德时代", product: "动力电池 · 储能", weight: 2.38 },
+        { name: "招商银行", product: "银行 · 零售金融", weight: 2.29 },
+        { name: "中际旭创", product: "光模块 · AI 算力", weight: 2.15 },
+        { name: "长江电力", product: "水电 · 公用事业", weight: 1.92 },
+        { name: "紫金矿业", product: "铜金 · 资源", weight: 1.78 },
+        { name: "美的集团", product: "家电 · 工业自动化", weight: 1.6 },
+        { name: "五粮液", product: "白酒 · 高端消费", weight: 1.42 },
+        { name: "比亚迪", product: "新能源车 · 整车", weight: 1.31 }
+      ] },
+    { name: "中证500",
+      code: "000905.SH",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "南方中证500ETF", code: "510500" },
+        { type: "场外", name: "建信中证500指数增强A", code: "000478" }
+      ],
+      ytd: 18,
+      monthly: [
+        { month: "2025-12", change: 1.56 },
+        { month: "2026-01", change: 1.1 },
+        { month: "2026-02", change: 0.44 },
+        { month: "2026-03", change: 2.82 },
+        { month: "2026-04", change: 1.29 },
+        { month: "2026-05", change: 2.17 },
+        { month: "2026-06", change: 5.07 },
+        { month: "2026-07", change: 0.54 },
+        { month: "2026-08", change: 0.32 },
+        { month: "2026-09", change: 1.14 },
+        { month: "2026-10", change: 2.35 },
+        { month: "2026-11", change: -0.45 }
+      ],
+      p5: 62,
+      p10: 55,
+      constituents: [
+        { name: "长川科技", product: "半导体测试设备", weight: 1.24 },
+        { name: "华工科技", product: "光通信 · 激光", weight: 1.1 },
+        { name: "生益科技", product: "覆铜板 · PCB 材料", weight: 1.05 },
+        { name: "东山精密", product: "PCB · 消费电子", weight: 1 },
+        { name: "中科曙光", product: "服务器 · 算力", weight: 0.98 },
+        { name: "天孚通信", product: "光器件", weight: 0.95 },
+        { name: "沪电股份", product: "高多层 PCB", weight: 0.92 },
+        { name: "拓普集团", product: "汽车零部件", weight: 0.9 }
+      ] },
+    { name: "中证1000",
+      code: "000852.SH",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "南方中证1000ETF", code: "512100" },
+        { type: "场内", name: "华夏中证1000ETF", code: "159845" },
+        { type: "场外", name: "富国中证1000指数增强A", code: "161039" }
+      ],
+      ytd: 19.99,
+      monthly: [
+        { month: "2025-12", change: 0.57 },
+        { month: "2026-01", change: 1.02 },
+        { month: "2026-02", change: 1.29 },
+        { month: "2026-03", change: 0.49 },
+        { month: "2026-04", change: 0.33 },
+        { month: "2026-05", change: 6.76 },
+        { month: "2026-06", change: 0.03 },
+        { month: "2026-07", change: -0.08 },
+        { month: "2026-08", change: 3.32 },
+        { month: "2026-09", change: 2.92 },
+        { month: "2026-10", change: 1.49 },
+        { month: "2026-11", change: 1 }
+      ],
+      p5: 58,
+      p10: 48,
+      constituents: [
+        { name: "云南锗业", product: "锗材料 · 半导体", weight: 0.55 },
+        { name: "有研新材", product: "稀有金属靶材", weight: 0.52 },
+        { name: "福晶科技", product: "光学晶体", weight: 0.5 },
+        { name: "光库科技", product: "光通信器件", weight: 0.48 },
+        { name: "沃尔核材", product: "高分子材料", weight: 0.46 },
+        { name: "华明装备", product: "电力设备", weight: 0.45 },
+        { name: "博实股份", product: "智能制造装备", weight: 0.42 },
+        { name: "中际联合", product: "风电运维设备", weight: 0.4 }
+      ] },
+    { name: "中证2000",
+      code: "932000.CSI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "华泰柏瑞中证2000ETF", code: "563300" }
+      ],
+      ytd: 22,
+      monthly: [
+        { month: "2025-12", change: 5.4 },
+        { month: "2026-01", change: 2.87 },
+        { month: "2026-02", change: 0.28 },
+        { month: "2026-03", change: 4.9 },
+        { month: "2026-04", change: 1.81 },
+        { month: "2026-05", change: 2.65 },
+        { month: "2026-06", change: 2.15 },
+        { month: "2026-07", change: -2.04 },
+        { month: "2026-08", change: 3.89 },
+        { month: "2026-09", change: 3.72 },
+        { month: "2026-10", change: -1.4 },
+        { month: "2026-11", change: 1.47 }
+      ],
+      p5: 55,
+      p10: 45,
+      constituents: [
+        { name: "泰嘉股份", product: "锯切工具", weight: 0.28 },
+        { name: "三德科技", product: "检测仪器", weight: 0.26 },
+        { name: "数字政通", product: "智慧城市软件", weight: 0.25 },
+        { name: "汉威科技", product: "传感器", weight: 0.24 },
+        { name: "新莱应材", product: "洁净应用材料", weight: 0.23 },
+        { name: "苏试试验", product: "环境试验设备", weight: 0.22 }
+      ] },
+    { name: "中证A500",
+      code: "000510.SH",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "中证A500ETF", code: "512050" },
+        { type: "场内", name: "国泰中证A500ETF", code: "159338" }
+      ],
+      ytd: 15,
+      monthly: [
+        { month: "2025-12", change: 0.5 },
+        { month: "2026-01", change: 2.96 },
+        { month: "2026-02", change: -0.45 },
+        { month: "2026-03", change: 0.82 },
+        { month: "2026-04", change: 2.05 },
+        { month: "2026-05", change: -0.61 },
+        { month: "2026-06", change: 3.5 },
+        { month: "2026-07", change: 2.62 },
+        { month: "2026-08", change: -1 },
+        { month: "2026-09", change: -0.98 },
+        { month: "2026-10", change: 3.15 },
+        { month: "2026-11", change: 2.16 }
+      ],
+      p5: 71,
+      p10: 68,
+      constituents: [
+        { name: "贵州茅台", product: "白酒 · 高端消费", weight: 3.74 },
+        { name: "中国平安", product: "保险 · 综合金融", weight: 2.33 },
+        { name: "宁德时代", product: "动力电池 · 储能", weight: 2.15 },
+        { name: "招商银行", product: "银行 · 零售金融", weight: 2.07 },
+        { name: "长江电力", product: "水电 · 公用事业", weight: 1.85 },
+        { name: "紫金矿业", product: "铜金 · 资源", weight: 1.7 },
+        { name: "美的集团", product: "家电 · 工业自动化", weight: 1.55 },
+        { name: "比亚迪", product: "新能源车 · 整车", weight: 1.4 }
+      ] },
+    { name: "中证A50",
+      code: "930050.CSI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "中证A50ETF", code: "159593" },
+        { type: "场外", name: "中证A50指数增强A" }
+      ],
+      ytd: 13.01,
+      monthly: [
+        { month: "2025-12", change: -0.56 },
+        { month: "2026-01", change: 2.03 },
+        { month: "2026-02", change: 1.37 },
+        { month: "2026-03", change: -1.1 },
+        { month: "2026-04", change: 1.5 },
+        { month: "2026-05", change: 1.94 },
+        { month: "2026-06", change: 0.76 },
+        { month: "2026-07", change: 2.28 },
+        { month: "2026-08", change: 0.34 },
+        { month: "2026-09", change: 0.31 },
+        { month: "2026-10", change: -0.14 },
+        { month: "2026-11", change: 3.08 }
+      ],
+      p5: 74,
+      p10: 70,
+      constituents: [
+        { name: "贵州茅台", product: "白酒 · 高端消费", weight: 9.5 },
+        { name: "宁德时代", product: "动力电池 · 储能", weight: 7.8 },
+        { name: "中国平安", product: "保险 · 综合金融", weight: 6.5 },
+        { name: "招商银行", product: "银行 · 零售金融", weight: 6 },
+        { name: "长江电力", product: "水电 · 公用事业", weight: 5.2 },
+        { name: "紫金矿业", product: "铜金 · 资源", weight: 4.5 },
+        { name: "美的集团", product: "家电 · 工业自动化", weight: 4 },
+        { name: "比亚迪", product: "新能源车 · 整车", weight: 3.8 }
+      ] },
+    { name: "上证50",
+      code: "000016.SH",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "华夏上证50ETF", code: "510050" },
+        { type: "场外", name: "华夏上证50ETF联接A", code: "001051" }
+      ],
+      ytd: 11,
+      monthly: [
+        { month: "2025-12", change: 2.09 },
+        { month: "2026-01", change: 1.2 },
+        { month: "2026-02", change: 1.35 },
+        { month: "2026-03", change: 2.12 },
+        { month: "2026-04", change: 1.7 },
+        { month: "2026-05", change: -0.48 },
+        { month: "2026-06", change: -0.95 },
+        { month: "2026-07", change: 2.6 },
+        { month: "2026-08", change: 1.29 },
+        { month: "2026-09", change: 0.7 },
+        { month: "2026-10", change: 0.94 },
+        { month: "2026-11", change: 0.07 }
+      ],
+      p5: 72,
+      p10: 70,
+      constituents: [
+        { name: "贵州茅台", product: "白酒 · 高端消费", weight: 10.37 },
+        { name: "中国平安", product: "保险 · 综合金融", weight: 6.44 },
+        { name: "招商银行", product: "银行 · 零售金融", weight: 5.72 },
+        { name: "紫金矿业", product: "铜金 · 资源", weight: 4.35 },
+        { name: "长江电力", product: "水电 · 公用事业", weight: 4.18 },
+        { name: "兴业银行", product: "银行 · 股份行", weight: 3.92 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 3.65 },
+        { name: "恒瑞医药", product: "创新药 · 医药", weight: 3.3 }
+      ] },
+    { name: "科创50",
+      code: "000688.SH",
+      category: "科创/创业板",
+      etfs: [
+        { type: "场内", name: "华夏上证科创板50ETF", code: "588000" },
+        { type: "场内", name: "易方达科创板50ETF", code: "588080" },
+        { type: "场外", name: "华夏科创板50ETF联接A", code: "011608" }
+      ],
+      ytd: 28.01,
+      monthly: [
+        { month: "2025-12", change: -1.43 },
+        { month: "2026-01", change: 4.38 },
+        { month: "2026-02", change: 0.72 },
+        { month: "2026-03", change: 1.63 },
+        { month: "2026-04", change: 2.84 },
+        { month: "2026-05", change: 2.24 },
+        { month: "2026-06", change: 0.69 },
+        { month: "2026-07", change: 2.6 },
+        { month: "2026-08", change: 1.25 },
+        { month: "2026-09", change: 4.08 },
+        { month: "2026-10", change: 4.15 },
+        { month: "2026-11", change: 0.5 }
+      ],
+      p5: 68.6,
+      constituents: [
+        { name: "寒武纪", product: "AI 芯片", weight: 9.95 },
+        { name: "中微公司", product: "刻蚀设备", weight: 8.19 },
+        { name: "中芯国际", product: "晶圆代工", weight: 7.74 },
+        { name: "澜起科技", product: "内存接口芯片", weight: 6.8 },
+        { name: "海光信息", product: "CPU / DCU", weight: 6.5 },
+        { name: "拓荆科技", product: "薄膜沉积设备", weight: 5.9 },
+        { name: "华海清科", product: "CMP 设备", weight: 5.2 },
+        { name: "华虹公司", product: "特色工艺代工", weight: 4.8 },
+        { name: "源杰科技", product: "光芯片", weight: 4.2 },
+        { name: "中科飞测", product: "量检测设备", weight: 3.6 }
+      ] },
+    { name: "科创综指",
+      code: "000680.SH",
+      category: "科创/创业板",
+      etfs: [
+        { type: "场内", name: "科创综指ETF", code: "589000" },
+        { type: "场内", name: "易方达科创综指ETF", code: "589800" }
+      ],
+      ytd: 26.01,
+      monthly: [
+        { month: "2025-12", change: 5.1 },
+        { month: "2026-01", change: 3.49 },
+        { month: "2026-02", change: 5.83 },
+        { month: "2026-03", change: 1.55 },
+        { month: "2026-04", change: 0.85 },
+        { month: "2026-05", change: 0.76 },
+        { month: "2026-06", change: 1.33 },
+        { month: "2026-07", change: 5.28 },
+        { month: "2026-08", change: 5.82 },
+        { month: "2026-09", change: 0.09 },
+        { month: "2026-10", change: -3.23 },
+        { month: "2026-11", change: 1.97 }
+      ],
+      p5: 66,
+      constituents: [
+        { name: "寒武纪", product: "AI 芯片", weight: 5.6 },
+        { name: "中芯国际", product: "晶圆代工", weight: 4.9 },
+        { name: "海光信息", product: "CPU / DCU", weight: 4.2 },
+        { name: "中微公司", product: "刻蚀设备", weight: 3.8 },
+        { name: "澜起科技", product: "内存接口芯片", weight: 3.2 },
+        { name: "金山办公", product: "办公软件", weight: 2.8 }
+      ] },
+    { name: "创业板指",
+      code: "399006.SZ",
+      category: "科创/创业板",
+      etfs: [
+        { type: "场内", name: "易方达创业板ETF", code: "159915" },
+        { type: "场内", name: "广发创业板ETF", code: "159952" },
+        { type: "场外", name: "易方达创业板ETF联接A", code: "110026" }
+      ],
+      ytd: -5.99,
+      monthly: [
+        { month: "2025-12", change: 4 },
+        { month: "2026-01", change: 4.1 },
+        { month: "2026-02", change: -4.05 },
+        { month: "2026-03", change: -2.9 },
+        { month: "2026-04", change: -1.8 },
+        { month: "2026-05", change: -0.55 },
+        { month: "2026-06", change: -0.81 },
+        { month: "2026-07", change: -1.75 },
+        { month: "2026-08", change: 1.21 },
+        { month: "2026-09", change: -1.33 },
+        { month: "2026-10", change: -2.09 },
+        { month: "2026-11", change: 4.16 }
+      ],
+      p5: 14.3,
+      p10: 14,
+      constituents: [
+        { name: "宁德时代", product: "动力电池 · 储能", weight: 19.5 },
+        { name: "东方财富", product: "互联网券商", weight: 8.2 },
+        { name: "迈瑞医疗", product: "医疗器械", weight: 6.5 },
+        { name: "汇川技术", product: "工控 · 电驱", weight: 5.8 },
+        { name: "中际旭创", product: "光模块 · AI 算力", weight: 4.9 },
+        { name: "阳光电源", product: "光伏逆变器 · 储能", weight: 4.5 },
+        { name: "新易盛", product: "光模块", weight: 3.6 },
+        { name: "温氏股份", product: "生猪养殖", weight: 3 }
+      ] },
+    { name: "创业板50",
+      code: "399673.SZ",
+      category: "科创/创业板",
+      etfs: [
+        { type: "场内", name: "华安创业板50ETF", code: "159949" },
+        { type: "场外", name: "华安创业板50ETF联接A", code: "160422" }
+      ],
+      ytd: -3.01,
+      monthly: [
+        { month: "2025-12", change: -5.03 },
+        { month: "2026-01", change: -2.53 },
+        { month: "2026-02", change: 5.92 },
+        { month: "2026-03", change: -1.09 },
+        { month: "2026-04", change: -1.08 },
+        { month: "2026-05", change: -2.34 },
+        { month: "2026-06", change: -1.1 },
+        { month: "2026-07", change: -1.77 },
+        { month: "2026-08", change: -2.07 },
+        { month: "2026-09", change: 3.05 },
+        { month: "2026-10", change: 2.96 },
+        { month: "2026-11", change: -2.6 }
+      ],
+      p5: 22,
+      p10: 20,
+      constituents: [
+        { name: "宁德时代", product: "动力电池 · 储能", weight: 24.5 },
+        { name: "东方财富", product: "互联网券商", weight: 10.2 },
+        { name: "迈瑞医疗", product: "医疗器械", weight: 8 },
+        { name: "汇川技术", product: "工控 · 电驱", weight: 7.2 },
+        { name: "中际旭创", product: "光模块 · AI 算力", weight: 6.1 },
+        { name: "阳光电源", product: "光伏逆变器 · 储能", weight: 5.6 },
+        { name: "新易盛", product: "光模块", weight: 4.5 }
+      ] },
+    { name: "上证红利",
+      code: "000015.SH",
+      category: "红利/低波",
+      etfs: [
+        { type: "场内", name: "华泰柏瑞红利ETF", code: "510880" },
+        { type: "场外", name: "华泰柏瑞红利ETF联接A", code: "012761" }
+      ],
+      ytd: 9.01,
+      monthly: [
+        { month: "2025-12", change: 0.41 },
+        { month: "2026-01", change: 1.53 },
+        { month: "2026-02", change: 0.94 },
+        { month: "2026-03", change: 1.03 },
+        { month: "2026-04", change: 1.57 },
+        { month: "2026-05", change: -0.45 },
+        { month: "2026-06", change: 1.41 },
+        { month: "2026-07", change: 0.35 },
+        { month: "2026-08", change: 1.47 },
+        { month: "2026-09", change: 0.19 },
+        { month: "2026-10", change: 0.83 },
+        { month: "2026-11", change: -0.18 }
+      ],
+      p5: 97.9,
+      p10: 98,
+      constituents: [
+        { name: "中国神华", product: "煤炭 · 一体化能源", weight: 6.8 },
+        { name: "兖矿能源", product: "煤炭 · 动力煤", weight: 5.5 },
+        { name: "大秦铁路", product: "铁路货运", weight: 5 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 4.6 },
+        { name: "农业银行", product: "银行 · 县域金融", weight: 4.3 },
+        { name: "中国石化", product: "炼化 · 成品油", weight: 4 },
+        { name: "宝钢股份", product: "钢铁", weight: 3.6 },
+        { name: "中国建筑", product: "建筑工程", weight: 3.4 }
+      ] },
+    { name: "中证红利",
+      code: "000922.SH",
+      category: "红利/低波",
+      etfs: [
+        { type: "场内", name: "大成中证红利ETF", code: "515080" },
+        { type: "场外", name: "富国中证红利指数增强A", code: "100032" }
+      ],
+      ytd: 7.99,
+      monthly: [
+        { month: "2025-12", change: -0.43 },
+        { month: "2026-01", change: 1.31 },
+        { month: "2026-02", change: 1.52 },
+        { month: "2026-03", change: 1.36 },
+        { month: "2026-04", change: 0.97 },
+        { month: "2026-05", change: 0.79 },
+        { month: "2026-06", change: -0.23 },
+        { month: "2026-07", change: -0.97 },
+        { month: "2026-08", change: 0.25 },
+        { month: "2026-09", change: 0.99 },
+        { month: "2026-10", change: -1 },
+        { month: "2026-11", change: 2.79 }
+      ],
+      p5: 88,
+      p10: 86,
+      constituents: [
+        { name: "中国神华", product: "煤炭 · 一体化能源", weight: 4.2 },
+        { name: "大秦铁路", product: "铁路货运", weight: 3.6 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 3.3 },
+        { name: "农业银行", product: "银行 · 县域金融", weight: 3.1 },
+        { name: "兖矿能源", product: "煤炭 · 动力煤", weight: 2.9 },
+        { name: "中国石化", product: "炼化 · 成品油", weight: 2.7 },
+        { name: "宝钢股份", product: "钢铁", weight: 2.5 },
+        { name: "交通银行", product: "银行 · 国有大行", weight: 2.4 }
+      ] },
+    { name: "红利低波",
+      code: "H30269.CSI",
+      category: "红利/低波",
+      etfs: [
+        { type: "场内", name: "华泰柏瑞红利低波ETF", code: "512890" },
+        { type: "场外", name: "华泰柏瑞红利低波ETF联接A", code: "007466" }
+      ],
+      ytd: 7.01,
+      monthly: [
+        { month: "2025-12", change: 1.07 },
+        { month: "2026-01", change: 1.24 },
+        { month: "2026-02", change: -0.12 },
+        { month: "2026-03", change: 0.38 },
+        { month: "2026-04", change: 1.83 },
+        { month: "2026-05", change: 1.08 },
+        { month: "2026-06", change: 0.38 },
+        { month: "2026-07", change: -0.95 },
+        { month: "2026-08", change: 0.13 },
+        { month: "2026-09", change: 1.42 },
+        { month: "2026-10", change: 0.54 },
+        { month: "2026-11", change: 0.9 }
+      ],
+      p5: 91,
+      p10: 89,
+      constituents: [
+        { name: "中国神华", product: "煤炭 · 一体化能源", weight: 3.8 },
+        { name: "大秦铁路", product: "铁路货运", weight: 3.5 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 3.2 },
+        { name: "中国建筑", product: "建筑工程", weight: 3 },
+        { name: "宝钢股份", product: "钢铁", weight: 2.8 },
+        { name: "交通银行", product: "银行 · 国有大行", weight: 2.6 },
+        { name: "中国石化", product: "炼化 · 成品油", weight: 2.5 }
+      ] },
+    { name: "科创芯片",
+      code: "000685.SH",
+      category: "行业主题",
+      etfs: [
+        { type: "场内", name: "华夏科创芯片ETF", code: "588200" },
+        { type: "场外", name: "华夏科创芯片ETF联接A", code: "017559" }
+      ],
+      ytd: 33.99,
+      monthly: [
+        { month: "2025-12", change: 3.29 },
+        { month: "2026-01", change: 4.24 },
+        { month: "2026-02", change: -1.13 },
+        { month: "2026-03", change: -1.71 },
+        { month: "2026-04", change: -0.96 },
+        { month: "2026-05", change: 3.52 },
+        { month: "2026-06", change: -1.58 },
+        { month: "2026-07", change: 8.79 },
+        { month: "2026-08", change: 4.84 },
+        { month: "2026-09", change: 4.95 },
+        { month: "2026-10", change: 3.73 },
+        { month: "2026-11", change: 5.57 }
+      ],
+      p5: 72,
+      constituents: [
+        { name: "寒武纪", product: "AI 芯片", weight: 12.5 },
+        { name: "中芯国际", product: "晶圆代工", weight: 10.4 },
+        { name: "海光信息", product: "CPU / DCU", weight: 8.9 },
+        { name: "中微公司", product: "刻蚀设备", weight: 8.1 },
+        { name: "澜起科技", product: "内存接口芯片", weight: 6.5 },
+        { name: "拓荆科技", product: "薄膜沉积设备", weight: 5.2 },
+        { name: "华海清科", product: "CMP 设备", weight: 4.6 }
+      ] },
+    { name: "中证银行",
+      code: "399986.SZ",
+      category: "行业主题",
+      etfs: [
+        { type: "场内", name: "华宝中证银行ETF", code: "512800" },
+        { type: "场外", name: "天弘中证银行A", code: "001594" }
+      ],
+      ytd: 5.99,
+      monthly: [
+        { month: "2025-12", change: -1.39 },
+        { month: "2026-01", change: 2.06 },
+        { month: "2026-02", change: 0.92 },
+        { month: "2026-03", change: -0.23 },
+        { month: "2026-04", change: 1.98 },
+        { month: "2026-05", change: 0.59 },
+        { month: "2026-06", change: 0.36 },
+        { month: "2026-07", change: 0.85 },
+        { month: "2026-08", change: 0 },
+        { month: "2026-09", change: 0.56 },
+        { month: "2026-10", change: -1.18 },
+        { month: "2026-11", change: -0.03 }
+      ],
+      p5: 45,
+      p10: 42,
+      constituents: [
+        { name: "招商银行", product: "银行 · 零售金融", weight: 14.5 },
+        { name: "兴业银行", product: "银行 · 股份行", weight: 9.8 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 8.5 },
+        { name: "农业银行", product: "银行 · 县域金融", weight: 7.8 },
+        { name: "交通银行", product: "银行 · 国有大行", weight: 6.5 },
+        { name: "建设银行", product: "银行 · 国有大行", weight: 6.2 },
+        { name: "江苏银行", product: "银行 · 城商行", weight: 5.5 },
+        { name: "中国银行", product: "银行 · 国际化", weight: 5.2 }
+      ] }
+  ],
+  "港股": [
+    { name: "恒生指数",
+      code: "HSI",
+      category: "核心宽基",
+      etfs: [
+        { type: "场内", name: "华夏恒生ETF", code: "159920" },
+        { type: "场内", name: "盈富基金", code: "2800.HK" },
+        { type: "场外", name: "华夏恒生ETF联接A", code: "000071" }
+      ],
+      ytd: 19,
+      monthly: [
+        { month: "2025-12", change: 5.15 },
+        { month: "2026-01", change: 2.09 },
+        { month: "2026-02", change: 1.13 },
+        { month: "2026-03", change: 0.16 },
+        { month: "2026-04", change: 1.92 },
+        { month: "2026-05", change: 1.71 },
+        { month: "2026-06", change: 0.74 },
+        { month: "2026-07", change: 2.12 },
+        { month: "2026-08", change: 4.1 },
+        { month: "2026-09", change: -0.87 },
+        { month: "2026-10", change: 3.26 },
+        { month: "2026-11", change: 1.27 }
+      ],
+      p5: 68,
+      p10: 62,
+      constituents: [
+        { name: "汇丰控股", product: "银行 · 国际金融", weight: 9 },
+        { name: "腾讯控股", product: "互联网 · 社交游戏", weight: 7.9 },
+        { name: "阿里巴巴-W", product: "电商 · 云计算", weight: 7.4 },
+        { name: "友邦保险", product: "保险 · 寿险", weight: 5.2 },
+        { name: "建设银行", product: "银行 · 国有大行", weight: 4.6 },
+        { name: "小米集团-W", product: "智能手机 · IoT", weight: 4.5 },
+        { name: "美团-W", product: "本地生活", weight: 3.8 },
+        { name: "中国移动", product: "通信运营", weight: 3.4 }
+      ] },
+    { name: "恒生科技",
+      code: "HSTECH",
+      category: "核心宽基",
+      etfs: [
+        { type: "场内", name: "恒生科技ETF", code: "513130" },
+        { type: "场内", name: "华夏恒生科技ETF", code: "513180" },
+        { type: "场外", name: "华夏恒生科技ETF联接A", code: "013402" }
+      ],
+      ytd: 17.98,
+      monthly: [
+        { month: "2025-12", change: -0.47 },
+        { month: "2026-01", change: 6.94 },
+        { month: "2026-02", change: -0.8 },
+        { month: "2026-03", change: 4.3 },
+        { month: "2026-04", change: 5.45 },
+        { month: "2026-05", change: -0.4 },
+        { month: "2026-06", change: 0.43 },
+        { month: "2026-07", change: -2.04 },
+        { month: "2026-08", change: -2.47 },
+        { month: "2026-09", change: 1.92 },
+        { month: "2026-10", change: -0.12 },
+        { month: "2026-11", change: 3.94 }
+      ],
+      p5: 2.1,
+      p10: 2,
+      constituents: [
+        { name: "腾讯控股", product: "互联网 · 社交游戏", weight: 8 },
+        { name: "阿里巴巴-W", product: "电商 · 云计算", weight: 8 },
+        { name: "小米集团-W", product: "智能手机 · IoT", weight: 7.8 },
+        { name: "美团-W", product: "本地生活", weight: 6.5 },
+        { name: "中芯国际", product: "晶圆代工", weight: 6 },
+        { name: "比亚迪电子", product: "消费电子代工", weight: 5.5 },
+        { name: "快手-W", product: "短视频", weight: 5.2 },
+        { name: "联想集团", product: "PC · 服务器", weight: 4.8 },
+        { name: "地平线机器人-W", product: "智驾芯片", weight: 3.9 },
+        { name: "商汤-W", product: "AI 大模型", weight: 3.5 }
+      ] },
+    { name: "中证港股通互联网",
+      code: "931637.CSI",
+      category: "科技/互联网",
+      etfs: [
+        { type: "场内", name: "港股通互联网ETF", code: "159792" },
+        { type: "场外", name: "富国中证港股通互联网ETF联接A", code: "013171" }
+      ],
+      ytd: 21,
+      monthly: [
+        { month: "2025-12", change: 5.72 },
+        { month: "2026-01", change: 2.63 },
+        { month: "2026-02", change: -0.24 },
+        { month: "2026-03", change: 6.14 },
+        { month: "2026-04", change: 7.14 },
+        { month: "2026-05", change: 0.59 },
+        { month: "2026-06", change: 4.14 },
+        { month: "2026-07", change: -4.84 },
+        { month: "2026-08", change: 1.35 },
+        { month: "2026-09", change: -1.9 },
+        { month: "2026-10", change: 2.7 },
+        { month: "2026-11", change: 2.1 }
+      ],
+      p5: 8,
+      p10: 6,
+      constituents: [
+        { name: "腾讯控股", product: "互联网 · 社交游戏", weight: 15.2 },
+        { name: "阿里巴巴-W", product: "电商 · 云计算", weight: 14.8 },
+        { name: "美团-W", product: "本地生活", weight: 12.5 },
+        { name: "小米集团-W", product: "智能手机 · IoT", weight: 11 },
+        { name: "快手-W", product: "短视频", weight: 8.5 },
+        { name: "京东集团-SW", product: "电商 · 物流", weight: 7.2 },
+        { name: "携程集团-S", product: "在线旅游", weight: 6 },
+        { name: "腾讯音乐", product: "在线音乐", weight: 4.5 }
+      ] },
+    { name: "恒生港股通红利",
+      code: "HSSCHKY",
+      category: "红利/高股息",
+      etfs: [
+        { type: "场内", name: "港股通高股息ETF", code: "513530" }
+      ],
+      ytd: 12.02,
+      monthly: [
+        { month: "2025-12", change: -0.32 },
+        { month: "2026-01", change: 0.15 },
+        { month: "2026-02", change: 1.79 },
+        { month: "2026-03", change: 0.85 },
+        { month: "2026-04", change: 0.95 },
+        { month: "2026-05", change: 1.05 },
+        { month: "2026-06", change: -0.15 },
+        { month: "2026-07", change: 3.56 },
+        { month: "2026-08", change: 1.2 },
+        { month: "2026-09", change: 1.22 },
+        { month: "2026-10", change: 0.55 },
+        { month: "2026-11", change: 0.29 }
+      ],
+      p5: 72,
+      p10: 68,
+      constituents: [
+        { name: "中国海洋石油", product: "油气开采", weight: 8.5 },
+        { name: "中国移动", product: "通信运营", weight: 7.8 },
+        { name: "建设银行", product: "银行 · 国有大行", weight: 7.2 },
+        { name: "工商银行", product: "银行 · 国有大行", weight: 6.8 },
+        { name: "中国神华", product: "煤炭 · 一体化能源", weight: 6 },
+        { name: "中国石油化工股份", product: "炼化 · 成品油", weight: 5.5 }
+      ] },
+    { name: "恒生港股通中国央企红利",
+      code: "HSSCSOY",
+      category: "红利/高股息",
+      etfs: [
+        { type: "场内", name: "港股央企红利ETF", code: "520660" }
+      ],
+      ytd: 13.99,
+      monthly: [
+        { month: "2025-12", change: -0.56 },
+        { month: "2026-01", change: 3.25 },
+        { month: "2026-02", change: 1.19 },
+        { month: "2026-03", change: 2.36 },
+        { month: "2026-04", change: 0.89 },
+        { month: "2026-05", change: -0.3 },
+        { month: "2026-06", change: 1.46 },
+        { month: "2026-07", change: 2.1 },
+        { month: "2026-08", change: 2.29 },
+        { month: "2026-09", change: -1.41 },
+        { month: "2026-10", change: 0.06 },
+        { month: "2026-11", change: 1.37 }
+      ],
+      p5: 78,
+      p10: 74,
+      constituents: [
+        { name: "中国移动", product: "通信运营", weight: 9 },
+        { name: "中国海洋石油", product: "油气开采", weight: 8.5 },
+        { name: "建设银行", product: "银行 · 国有大行", weight: 7.5 },
+        { name: "中国神华", product: "煤炭 · 一体化能源", weight: 7 },
+        { name: "中国石油化工股份", product: "炼化 · 成品油", weight: 6.2 },
+        { name: "华润电力", product: "火电 · 新能源", weight: 4.5 }
+      ] },
+    { name: "恒生生物科技",
+      code: "HSBIO",
+      category: "其他主题",
+      etfs: [
+        { type: "场内", name: "恒生医药ETF", code: "159892" },
+        { type: "场内", name: "恒生生物科技ETF", code: "513280" }
+      ],
+      ytd: 30.01,
+      monthly: [
+        { month: "2025-12", change: 3.93 },
+        { month: "2026-01", change: 5.76 },
+        { month: "2026-02", change: 2.99 },
+        { month: "2026-03", change: 5.28 },
+        { month: "2026-04", change: 4.41 },
+        { month: "2026-05", change: 3.49 },
+        { month: "2026-06", change: 3.45 },
+        { month: "2026-07", change: 1.59 },
+        { month: "2026-08", change: -1.58 },
+        { month: "2026-09", change: -3.77 },
+        { month: "2026-10", change: 3.36 },
+        { month: "2026-11", change: 1.99 }
+      ],
+      p5: 35,
+      p10: 28,
+      constituents: [
+        { name: "百济神州", product: "创新药", weight: 7.5 },
+        { name: "石药集团", product: "仿创药", weight: 7.2 },
+        { name: "信达生物", product: "生物药", weight: 6.8 },
+        { name: "中国生物制药", product: "创新药", weight: 6.5 },
+        { name: "药明生物", product: "CXO", weight: 6 },
+        { name: "康方生物", product: "双抗", weight: 5.5 },
+        { name: "三生制药", product: "生物药", weight: 4.8 }
+      ] }
+  ],
+  "美股": [
+    { name: "纳斯达克",
+      code: "IXIC.GI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "纳斯达克ETF", code: "513100" },
+        { type: "场外", name: "广发纳斯达克100ETF联接A", code: "270042" }
+      ],
+      ytd: 11.99,
+      monthly: [
+        { month: "2025-12", change: 3.62 },
+        { month: "2026-01", change: 2.19 },
+        { month: "2026-02", change: 2.93 },
+        { month: "2026-03", change: -1.4 },
+        { month: "2026-04", change: -0.33 },
+        { month: "2026-05", change: -0.59 },
+        { month: "2026-06", change: 0.4 },
+        { month: "2026-07", change: 3.13 },
+        { month: "2026-08", change: 1.24 },
+        { month: "2026-09", change: 2.06 },
+        { month: "2026-10", change: 0.05 },
+        { month: "2026-11", change: 1.82 }
+      ],
+      p5: 82,
+      p10: 80,
+      constituents: [
+        { name: "英伟达", product: "AI 加速卡", weight: 8.9 },
+        { name: "苹果", product: "消费电子", weight: 7.8 },
+        { name: "微软", product: "云计算 · 软件", weight: 7.2 },
+        { name: "亚马逊", product: "电商 · AWS", weight: 5.5 },
+        { name: "博通", product: "网络芯片", weight: 4.8 },
+        { name: "Meta", product: "社交广告", weight: 3.9 },
+        { name: "特斯拉", product: "电动车 · 储能", weight: 3.6 },
+        { name: "Alphabet A", product: "搜索 · 云", weight: 3.2 }
+      ] },
+    { name: "纳斯达克100",
+      code: "NDX.GI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "纳指ETF", code: "159941" },
+        { type: "场外", name: "国泰纳斯达克100指数", code: "160213" }
+      ],
+      ytd: 13,
+      monthly: [
+        { month: "2025-12", change: 1.91 },
+        { month: "2026-01", change: 0.42 },
+        { month: "2026-02", change: 3.53 },
+        { month: "2026-03", change: 0.57 },
+        { month: "2026-04", change: 0.21 },
+        { month: "2026-05", change: -0.18 },
+        { month: "2026-06", change: 3.03 },
+        { month: "2026-07", change: 0.1 },
+        { month: "2026-08", change: 1.37 },
+        { month: "2026-09", change: 2.18 },
+        { month: "2026-10", change: 2.25 },
+        { month: "2026-11", change: -1.09 }
+      ],
+      p5: 85,
+      p10: 84,
+      constituents: [
+        { name: "英伟达", product: "AI 加速卡", weight: 8.7 },
+        { name: "苹果", product: "消费电子", weight: 7.6 },
+        { name: "微软", product: "云计算 · 软件", weight: 5.6 },
+        { name: "亚马逊", product: "电商 · AWS", weight: 4.6 },
+        { name: "特斯拉", product: "电动车 · 储能", weight: 3.8 },
+        { name: "博通", product: "网络芯片", weight: 3.5 },
+        { name: "Meta", product: "社交广告", weight: 3.2 },
+        { name: "Alphabet A", product: "搜索 · 云", weight: 2.9 }
+      ] },
+    { name: "标普500",
+      code: "SPX.GI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "标普500ETF", code: "513500" },
+        { type: "场外", name: "博时标普500ETF联接A", code: "050025" }
+      ],
+      ytd: 10,
+      monthly: [
+        { month: "2025-12", change: -0.75 },
+        { month: "2026-01", change: 0.65 },
+        { month: "2026-02", change: -2.52 },
+        { month: "2026-03", change: 0.15 },
+        { month: "2026-04", change: 1.28 },
+        { month: "2026-05", change: -1.34 },
+        { month: "2026-06", change: 2.88 },
+        { month: "2026-07", change: 1.01 },
+        { month: "2026-08", change: -0.6 },
+        { month: "2026-09", change: 2.43 },
+        { month: "2026-10", change: 3.24 },
+        { month: "2026-11", change: 2.56 }
+      ],
+      p5: 88,
+      p10: 86,
+      constituents: [
+        { name: "英伟达", product: "AI 加速卡", weight: 8.4 },
+        { name: "苹果", product: "消费电子", weight: 7 },
+        { name: "微软", product: "云计算 · 软件", weight: 6.1 },
+        { name: "亚马逊", product: "电商 · AWS", weight: 4 },
+        { name: "Meta", product: "社交广告", weight: 2.8 },
+        { name: "博通", product: "网络芯片", weight: 2.6 },
+        { name: "Alphabet A", product: "搜索 · 云", weight: 2.5 },
+        { name: "特斯拉", product: "电动车 · 储能", weight: 2.2 },
+        { name: "伯克希尔-B", product: "保险 · 多元控股", weight: 1.7 },
+        { name: "摩根大通", product: "银行", weight: 1.6 }
+      ] },
+    { name: "道琼斯",
+      code: "DJI.GI",
+      category: "宽基",
+      etfs: [
+        { type: "场内", name: "道琼斯ETF", code: "513400" }
+      ],
+      ytd: 7.01,
+      monthly: [
+        { month: "2025-12", change: -0.01 },
+        { month: "2026-01", change: 2.15 },
+        { month: "2026-02", change: 0.41 },
+        { month: "2026-03", change: 1.38 },
+        { month: "2026-04", change: 1 },
+        { month: "2026-05", change: 2.29 },
+        { month: "2026-06", change: 1.38 },
+        { month: "2026-07", change: -0.34 },
+        { month: "2026-08", change: 1.45 },
+        { month: "2026-09", change: -0.07 },
+        { month: "2026-10", change: -1.24 },
+        { month: "2026-11", change: -1.53 }
+      ],
+      p5: 80,
+      p10: 78,
+      constituents: [
+        { name: "高盛", product: "投资银行", weight: 10 },
+        { name: "卡特彼勒", product: "工程机械", weight: 6.6 },
+        { name: "微软", product: "云计算 · 软件", weight: 6 },
+        { name: "联合健康", product: "健康保险", weight: 5.2 },
+        { name: "家得宝", product: "家居零售", weight: 4.9 },
+        { name: "美国运通", product: "信用卡", weight: 4.5 },
+        { name: "苹果", product: "消费电子", weight: 4.2 },
+        { name: "摩根大通", product: "银行", weight: 3.9 }
+      ] }
+  ],
+  "其他国外指数": [
+    { name: "KOSPI",
+      code: "KS11.GI",
+      category: "宽基",
+      market: "韩国",
+      ytd: 25,
+      monthly: [
+        { month: "2025-12", change: 1.04 },
+        { month: "2026-01", change: 3.83 },
+        { month: "2026-02", change: 0.64 },
+        { month: "2026-03", change: 1.62 },
+        { month: "2026-04", change: 4.51 },
+        { month: "2026-05", change: 1.29 },
+        { month: "2026-06", change: 6.35 },
+        { month: "2026-07", change: 1.46 },
+        { month: "2026-08", change: 1.66 },
+        { month: "2026-09", change: -1.2 },
+        { month: "2026-10", change: 1.37 },
+        { month: "2026-11", change: 1.22 }
+      ],
+      p5: 60,
+      p10: 55,
+      constituents: [
+        { name: "三星电子", product: "存储 · 代工", weight: 22.5 },
+        { name: "SK海力士", product: "HBM 存储", weight: 10.5 },
+        { name: "LG新能源", product: "动力电池", weight: 4.2 },
+        { name: "现代汽车", product: "整车", weight: 3.5 },
+        { name: "起亚", product: "整车", weight: 2.8 },
+        { name: "三星生物制剂", product: "CDMO", weight: 2.5 },
+        { name: "NAVER", product: "互联网", weight: 2.2 },
+        { name: "浦项制铁", product: "钢铁", weight: 2 }
+      ] },
+    { name: "日经225",
+      code: "N225.GI",
+      category: "宽基",
+      market: "日本",
+      etfs: [
+        { type: "场内", name: "日经225ETF", code: "513520" }
+      ],
+      ytd: 16.98,
+      monthly: [
+        { month: "2025-12", change: -1.5 },
+        { month: "2026-01", change: 0.61 },
+        { month: "2026-02", change: 0.91 },
+        { month: "2026-03", change: 3.41 },
+        { month: "2026-04", change: 2.02 },
+        { month: "2026-05", change: 2.36 },
+        { month: "2026-06", change: 0.96 },
+        { month: "2026-07", change: -1.01 },
+        { month: "2026-08", change: 2.13 },
+        { month: "2026-09", change: 3.1 },
+        { month: "2026-10", change: 1.67 },
+        { month: "2026-11", change: -0.27 }
+      ],
+      p5: 75,
+      p10: 72,
+      constituents: [
+        { name: "迅销", product: "服装零售", weight: 10.5 },
+        { name: "爱德万测试", product: "半导体测试", weight: 6.5 },
+        { name: "东京电子", product: "半导体设备", weight: 6 },
+        { name: "软银集团", product: "投资控股", weight: 5.5 },
+        { name: "丰田汽车", product: "汽车", weight: 4.5 },
+        { name: "索尼集团", product: "消费电子 · 娱乐", weight: 3.8 },
+        { name: "三菱UFJ", product: "银行", weight: 3.2 }
+      ] },
+    { name: "富时100",
+      code: "UKX.GI",
+      category: "宽基",
+      market: "英国",
+      etfs: [
+        { type: "场外", name: "建信富时100指数A", code: "539003" }
+      ],
+      ytd: 8,
+      monthly: [
+        { month: "2025-12", change: 3.01 },
+        { month: "2026-01", change: 2.25 },
+        { month: "2026-02", change: 1.05 },
+        { month: "2026-03", change: 1.85 },
+        { month: "2026-04", change: -0.45 },
+        { month: "2026-05", change: -0.34 },
+        { month: "2026-06", change: -2.23 },
+        { month: "2026-07", change: 1.27 },
+        { month: "2026-08", change: 0.16 },
+        { month: "2026-09", change: 0.27 },
+        { month: "2026-10", change: 1.34 },
+        { month: "2026-11", change: 2.65 }
+      ],
+      p5: 62,
+      p10: 58,
+      constituents: [
+        { name: "阿斯利康", product: "创新药", weight: 8.5 },
+        { name: "壳牌", product: "油气", weight: 7.8 },
+        { name: "汇丰控股", product: "银行", weight: 7 },
+        { name: "联合利华", product: "日用消费", weight: 5.5 },
+        { name: "力拓", product: "矿业", weight: 4.2 },
+        { name: "英国石油", product: "油气", weight: 4 },
+        { name: "葛兰素史克", product: "疫苗 · 药物", weight: 3.6 }
+      ] },
+    { name: "DAX 40",
+      code: "GDAXI.GI",
+      category: "宽基",
+      market: "德国",
+      etfs: [
+        { type: "场内", name: "德国ETF", code: "513030" }
+      ],
+      ytd: 10.99,
+      monthly: [
+        { month: "2025-12", change: 2.52 },
+        { month: "2026-01", change: 1.04 },
+        { month: "2026-02", change: 1.82 },
+        { month: "2026-03", change: 2.76 },
+        { month: "2026-04", change: 1.06 },
+        { month: "2026-05", change: 0.56 },
+        { month: "2026-06", change: 2.15 },
+        { month: "2026-07", change: -1.93 },
+        { month: "2026-08", change: 0.52 },
+        { month: "2026-09", change: 0.9 },
+        { month: "2026-10", change: -0.41 },
+        { month: "2026-11", change: 2.09 }
+      ],
+      p5: 70,
+      p10: 66,
+      constituents: [
+        { name: "SAP", product: "企业软件", weight: 13.5 },
+        { name: "西门子", product: "工业自动化", weight: 8.5 },
+        { name: "安联", product: "保险", weight: 7.8 },
+        { name: "空客", product: "航空制造", weight: 7 },
+        { name: "德国电信", product: "通信运营", weight: 5.5 },
+        { name: "梅赛德斯-奔驰", product: "汽车", weight: 4.2 },
+        { name: "宝马", product: "汽车", weight: 3.6 },
+        { name: "慕尼黑再保险", product: "再保险", weight: 3.2 }
+      ] },
+    { name: "CAC 40",
+      code: "FCHI.GI",
+      category: "宽基",
+      market: "法国",
+      etfs: [
+        { type: "场内", name: "法国CAC40ETF", code: "513080" }
+      ],
+      ytd: 6,
+      monthly: [
+        { month: "2025-12", change: -0.6 },
+        { month: "2026-01", change: 1.98 },
+        { month: "2026-02", change: 1.81 },
+        { month: "2026-03", change: -0.93 },
+        { month: "2026-04", change: -0.8 },
+        { month: "2026-05", change: -1.96 },
+        { month: "2026-06", change: 0.39 },
+        { month: "2026-07", change: -1 },
+        { month: "2026-08", change: 0.96 },
+        { month: "2026-09", change: 0.72 },
+        { month: "2026-10", change: 1.54 },
+        { month: "2026-11", change: 3.26 }
+      ],
+      p5: 65,
+      p10: 60,
+      constituents: [
+        { name: "LVMH", product: "奢侈品", weight: 9.5 },
+        { name: "道达尔能源", product: "油气", weight: 7.5 },
+        { name: "施耐德电气", product: "电气设备", weight: 6.8 },
+        { name: "欧莱雅", product: "美妆", weight: 5.5 },
+        { name: "赛诺菲", product: "医药", weight: 5 },
+        { name: "空客", product: "航空制造", weight: 4.6 },
+        { name: "法国巴黎银行", product: "银行", weight: 4.2 }
+      ] }
+  ]
+};
+
+/* ================= 以下为渲染逻辑，通常无需修改 ================= */
+const SECTIONS = ["A股指数", "港股", "美股", "其他国外指数"];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtPct = v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+
+function valuationOf(d) {
+  if (d.valuation) return d.valuation;
+  const p = d.p10 != null ? d.p10 : d.p5;
+  if (p == null) return null;
+  if (p <= 30) return '低估';
+  if (p >= 70) return '高估';
+  return '中间';
+}
+
+function monthLabel(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[2] + '月' : String(m);
+}
+function monthFull(m) {
+  const t = /^(\d{4})-(\d{1,2})$/.exec(String(m));
+  return t ? t[1] + '年' + t[2] + '月' : String(m);
+}
+
+function ytdCell(v) {
+  if (v == null) return '<div class="stat-val flat">—</div>';
+  const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'flat');
+  const arrow = v > 0 ? '▲' : (v < 0 ? '▼' : '—');
+  return '<div class="stat-val ' + c + '">' + arrow + ' ' + fmtPct(v) + '</div>';
+}
+
+function monthlyChart(list) {
+  if (!list || !list.length) return '<div class="mempty">暂无月度数据</div>';
+  const data = list.slice(-12);
+  const maxAbs = Math.max.apply(null, data.map(x => Math.abs(x.change || 0)).concat([0.1]));
+  const cols = data.map(x => {
+    const v = Number(x.change) || 0;
+    const c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'up');
+    const h = Math.max(Math.abs(v) / maxAbs * 46, 3);
+    return '<div class="mcol" title="' + esc(monthFull(x.month)) + '：' + fmtPct(v) + '">' +
+      '<span class="mval ' + c + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>' +
+      '<div class="mzone"><i class="mbar ' + c + '" style="height:' + h + '%"></i></div>' +
+      '<span class="mlab">' + esc(monthLabel(x.month)) + '</span></div>';
+  }).join('');
+  return '<div class="mchart">' + cols + '</div>';
+}
+
+function pctRow(label, v) {
+  if (v == null) {
+    return '<div class="prow"><span class="plab">' + label + '</span>' +
+      '<div class="ptrack"></div><span class="pval">—</span></div>';
+  }
+  const col = v <= 30 ? 'low' : (v >= 70 ? 'high' : 'mid');
+  const w = Math.min(Math.max(v, 0), 100);
+  return '<div class="prow" title="历史' + label + '分位数：' + v.toFixed(1) + '%">' +
+    '<span class="plab">' + label + '</span>' +
+    '<div class="ptrack"><i class="pfill ' + col + '" style="width:' + w + '%"></i></div>' +
+    '<span class="pval ' + col + '">' + v.toFixed(1) + '%</span></div>';
+}
+
+function etfChips(list) {
+  if (!list || !list.length) return '<span class="chip none">ETF/基金待补充</span>';
+  return list.map(e => {
+    const t = e.type === '场外' ? 'out' : 'in';
+    return '<span class="chip ' + t + '"><em>' + esc(e.type || (t === 'in' ? '场内' : '场外')) + '</em>' +
+      esc(e.name) + (e.code ? '<b>' + esc(e.code) + '</b>' : '') + '</span>';
+  }).join('');
+}
+
+function consTable(list) {
+  if (!list || !list.length) return '<div class="cempty">成分股数据待补充</div>';
+  const sorted = list.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 20);
+  const maxW = sorted[0].weight || 1;
+  const rows = sorted.map((c, i) => {
+    const w = c.weight == null ? null : Number(c.weight);
+    const txt = w == null ? '—' : w.toFixed(2) + '%';
+    const bw = w == null ? 0 : Math.max(w / maxW * 100, 2);
+    return '<tr><td class="rk">' + (i + 1) + '</td>' +
+      '<td class="cn">' + esc(c.name) + '</td>' +
+      '<td class="cp">' + esc(c.product || '—') + '</td>' +
+      '<td class="wt"><div class="wcell"><div class="wbar"><i style="width:' + bw + '%"></i></div>' +
+      '<span>' + txt + '</span></div></td></tr>';
+  }).join('');
+  const more = list.length > 20
+    ? '成分股共 ' + list.length + ' 只，仅展示前 20 大'
+    : '共 ' + list.length + ' 只';
+  return '<div class="cons-head"><b>成分股</b><span class="sub2">按指数占比降序排列</span>' +
+    '<span class="more">' + more + '</span></div>' +
+    '<table class="ctable"><thead><tr><th>#</th><th>公司名称</th><th>产品 / 产业信息</th><th>占比</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+
+function indexCard(d, section) {
+  const val = valuationOf(d);
+  const valCls = { '低估': 'low', '中间': 'mid', '高估': 'high' }[val || ''] || 'none';
+  return '<article class="card">' +
+    '<div class="idx-head">' +
+      '<span class="idx-name">' + esc(d.name) + '</span>' +
+      (d.code ? '<span class="idx-code">' + esc(d.code) + '</span>' : '') +
+      '<span class="tagchip">' + esc(section) + '</span>' +
+      (d.market ? '<span class="tagchip mkt">' + esc(d.market) + '</span>' : '') +
+      (d.category ? '<span class="tagchip cat">' + esc(d.category) + '</span>' : '') +
+      '<span class="vbadge ' + valCls + '">' + (val ? esc(val) : '估值待评') + '</span>' +
+    '</div>' +
+    '<div class="etf-strip"><span class="strip-label">ETF / 基金</span>' + etfChips(d.etfs) + '</div>' +
+    '<div class="stats">' +
+      '<div class="stat-cell"><div class="stat-label">年初至今涨跌幅</div>' + ytdCell(d.ytd) +
+        '<div class="pnote">YTD · ' + new Date().getFullYear() + '年</div></div>' +
+      '<div class="stat-cell monthly"><div class="stat-label">过去12个月每月涨跌幅（%）</div>' + monthlyChart(d.monthly) + '</div>' +
+      '<div class="stat-cell"><div class="stat-label">历史分位数</div>' +
+        pctRow('5年分位', d.p5) + pctRow('10年分位', d.p10) + '</div>' +
+    '</div>' +
+    consTable(d.constituents) +
+    '</article>';
+}
+
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => {
+    const list = INDEX_DATA[s] || [];
+    const cards = list.length
+      ? list.map(d => indexCard(d, s)).join('')
+      : '<div class="empty">该分区暂无指数数据 —— 待在脚本顶部 INDEX_DATA 的「' + s + '」数组中添加</div>';
+    return '<section class="section" data-key="' + esc(s) + '">' +
+      '<div class="sec-head"><h2>' + esc(s) + '</h2><span class="sec-cnt">' + list.length + ' 个指数</span></div>' +
+      '<div class="cards">' + cards + '</div></section>';
+  }).join('');
+}
+
+function buildTabs() {
+  const counts = {};
+  let total = 0;
+  SECTIONS.forEach(s => { counts[s] = (INDEX_DATA[s] || []).length; total += counts[s]; });
+  const tabs = [{ key: 'all', label: '全部', count: total }]
+    .concat(SECTIONS.map(s => ({ key: s, label: s, count: counts[s] })));
+  const el = document.getElementById('tabs');
+  el.innerHTML = tabs.map((t, i) =>
+    '<button class="tab' + (i === 0 ? ' active' : '') + '" data-key="' + esc(t.key) + '">' +
+    esc(t.label) + '<span class="cnt">' + t.count + '</span></button>').join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    el.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+    const key = b.dataset.key;
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = (key === 'all' || sec.dataset.key === key) ? '' : 'none';
+    });
+  });
+}
+
+render();
+buildTabs();
+</script>
+
+
+</body></html>
